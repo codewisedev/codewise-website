@@ -1,6 +1,6 @@
-# Personal site and CMS
+# Code Wise website and CMS
 
-A personal site with its own editor, running on Cloudflare's free plan.
+The Code Wise site with its own editor, running on Cloudflare's free plan.
 
 - Public site: `/`, `/projects`, `/articles`, plus RSS and a sitemap
 - Editor: `/admin`
@@ -55,8 +55,8 @@ npm run dev
 | `src/db.js` | Tables and default profile |
 | `src/auth.js` | Sign-in and sessions |
 | `public/assets/site.css` | Colours, type and layout |
-| `public/assets/site.js` | The point bust and the menu |
+| `public/assets/site.js` | The point robot and the menu |
 | `public/admin/` | The editor |
-| `tools/bust.c` | Generates the bust model; only needed to reshape it |
+| `tools/robot.c` | Generates the robot model; only needed to reshape it |
 
 Fonts: Pixelify Sans, Hanken Grotesk and Vazirmatn, all under the SIL Open Font License.

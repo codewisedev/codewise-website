@@ -84,7 +84,7 @@ export function homePage({ s, items, url }) {
   ].filter(Boolean);
   const facts = [['Based in', s.location], ['Skills', list(s.skills).join(', ')], ['Languages', list(s.languages).join(', ')]].filter(([, v]) => has(v));
 
-  const body = `<canvas id="bust" aria-hidden="true"></canvas>
+  const body = `<canvas id="robot" aria-hidden="true"></canvas>
 <main id="main">
 <section class="hero">
   <h1 aria-label="${esc(s.name)}" style="--n:${n}"><span class="l" aria-hidden="true">${esc(first)}</span><span class="r" aria-hidden="true">${esc(rest)}</span></h1>
@@ -98,7 +98,7 @@ ${panels.length ? `<div class="sheet">${panels.join('')}</div>` : ''}
   ${has(s.email) ? `<p class="mail"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>` : ''}
   <p class="acts">${link(s.linkedin, 'Message me on LinkedIn', 'btn')}${link(s.github, 'See my GitHub', 'btn')}</p></div></section>
 </main>${footer(s)}`;
-  return layout({ s, items, url, home: true, image: s.photo, body, extra: ld({ '@context': 'https://schema.org', '@type': 'Person', name: s.name, jobTitle: s.headline || undefined, url: url.origin, sameAs: [s.linkedin, s.github, s.website].filter(has) }) });
+  return layout({ s, items, url, home: true, image: s.photo, body, extra: ld({ '@context': 'https://schema.org', '@type': 'Organization', name: s.name, description: s.headline || undefined, url: url.origin, sameAs: [s.linkedin, s.github, s.website].filter(has) }) });
 }
 
 export function listPage({ s, items, url, type }) {
@@ -130,7 +130,7 @@ export function entryPage({ s, items, url, e }) {
   <nav class="next"><a href="/${e.type}s">All ${e.type}s</a>${!draft && next ? `<a href="/${e.type}s/${encodeURIComponent(next.slug)}" dir="auto">Next: ${esc(next.title)}</a>` : ''}</nav>
   </main>${footer(s)}`;
   return layout({ s, items, url, title: e.title, description: e.summary, image: e.cover, body, noindex: draft,
-    extra: p ? '' : ld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: e.title, datePublished: e.date, dateModified: e.updated, author: { '@type': 'Person', name: s.name } }) });
+    extra: p ? '' : ld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: e.title, datePublished: e.date, dateModified: e.updated, author: { '@type': 'Organization', name: s.name } }) });
 }
 
 export const missingPage = ({ s, items, url }) => layout({ s, items, url, title: 'Page not found', noindex: true,

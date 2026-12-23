@@ -32,7 +32,7 @@ img{max-width:100%;display:block}
 .btn.solid:hover{background:var(--bone);border-color:var(--bone)}
 .acts{display:flex;flex-wrap:wrap;gap:.75rem}
 
-#bust{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#robot{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .home main,.home .foot{position:relative;z-index:1}
 .hero{height:100svh;min-height:34rem;position:relative;padding:0 var(--gut)}
 .hero h1{position:absolute;inset-inline:var(--gut);top:40%;display:flex;justify-content:space-between;gap:30vw;font-size:min(calc((66vw - 2*var(--gut))/2/(var(--n)*.68)),13rem);white-space:nowrap}

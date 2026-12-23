@@ -1,7 +1,7 @@
 export const TYPES = ['article', 'project', 'licence', 'experience', 'section'];
 
 export const DEFAULT_SETTINGS = {
-  name: 'Mohamad Reyhani', headline: 'Software engineer building scalable systems in Go and Node.js', about: '', photo: '', location: '',
+  name: 'Code Wise', headline: 'Software engineer building scalable systems in Go and Node.js', about: '', photo: '', location: '',
   email: '', linkedin: 'https://www.linkedin.com/in/mohamadreyhani/', github: '', website: '',
   skills: 'Go, Node.js, Scalable system architecture', languages: '', description: '', lang: 'en',
 };
