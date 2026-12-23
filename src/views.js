@@ -66,6 +66,12 @@ const articleRow = (a, s) => `<li><a class="row" href="/articles/${encodeURIComp
 
 const footer = (s) => `<footer class="foot"><span dir="auto">${esc(s.name)}</span><span>${link(s.linkedin, 'LinkedIn')}${link(s.github, 'GitHub')}${link(s.website, 'Website')}<a href="/rss.xml">RSS</a></span></footer>`;
 
+// The animated task cards around the robot. They illustrate the product, so screen readers skip them.
+const stage = (tasks) => `<div class="stage" aria-hidden="true" data-tasks="${esc(JSON.stringify(tasks))}">${Array.from({ length: 6 }, () => `<div class="fly"><div class="arc"><div class="task">
+  <p class="name" dir="auto"></p><p class="state"><i></i><span></span></p>
+  <div class="work"><b></b><b></b><b></b></div><div class="check"><span class="plus"></span><span class="minus"></span><button type="button" tabindex="-1">Approve</button></div></div></div></div>`).join('')}</div>
+  <button type="button" class="pause">Pause animation</button>`;
+
 export function homePage({ s, items, url }) {
   const words = s.name.trim().split(/\s+/), first = words[0] ?? '', rest = words.slice(1).join(' ');
   const n = Math.max([...first].length, [...rest].length, 4);
@@ -84,14 +90,18 @@ export function homePage({ s, items, url }) {
       ${link(l.data.url || l.cover, 'View credential')}</li>`).join('')}</ul></section>`,
     ...section.map((x) => `<section id="${esc(x.slug)}"><h2 dir="auto">${esc(x.title)}</h2><div class="prose">${rich(x.body)}</div></section>`),
   ].filter(Boolean);
+  const promo = has(s.product_title), tasks = promo ? String(s.product_tasks).split('\n').map((t) => t.trim()).filter(Boolean).slice(0, 12) : [];
   const facts = [['Based in', s.location], ['Skills', list(s.skills).join(', ')], ['Languages', list(s.languages).join(', ')]].filter(([, v]) => has(v));
 
   const body = `<canvas id="robot" aria-hidden="true"></canvas>
 <main id="main">
-<section class="hero">
-  <h1 aria-label="${esc(s.name)}" style="--n:${n}"><span class="l" aria-hidden="true">${esc(first)}</span><span class="r" aria-hidden="true">${esc(rest)}</span></h1>
-  <div class="intro"><p dir="auto">${esc(s.headline)}</p>
-  <p class="acts">${project.length ? '<a class="btn solid" href="#projects">See projects</a>' : ''}${article.length ? '<a class="btn" href="#articles">Read articles</a>' : ''}</p></div>
+<section class="hero${promo ? ' promo' : ''}" style="--n:${n}">
+  <h1 aria-label="${esc(s.name)}"><span class="l" aria-hidden="true">${esc(first)}</span><span class="r" aria-hidden="true">${esc(rest)}</span></h1>
+  ${tasks.length ? stage(tasks) : ''}
+  <div class="intro"><div class="who"><p class="line" dir="auto">${esc(s.headline)}</p>
+  <p class="acts">${project.length ? `<a class="btn${promo ? '' : ' solid'}" href="#projects">See projects</a>` : ''}${article.length ? '<a class="btn" href="#articles">Read articles</a>' : ''}</p></div>
+  ${promo ? `<div class="pitch" dir="auto"><h2>${esc(s.product_title)}</h2><p>${esc(s.product_text)}</p>
+  <p class="acts">${link(s.product_url, s.product_button || 'Learn more', 'btn solid get')}</p></div>` : ''}</div>
 </section>
 ${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>About</h2>${has(s.about) ? `<div class="prose big">${rich(s.about)}</div>` : ''}
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''}

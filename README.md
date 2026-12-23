@@ -41,6 +41,10 @@ The text editor works like a word processor. Type `/` for headings, lists, check
 
 Use Import and export for a backup of all text. Uploaded files are not included in it.
 
+## Promote a product in the hero
+
+Under Profile and about, "Promotion in the hero" holds the title, text, button and the tasks on the moving cards. Leave the title empty to go back to a plain hero. The opening logo is drawn by `logoPoints` in `public/assets/site.js`.
+
 ## Run it on your computer
 
 ```sh

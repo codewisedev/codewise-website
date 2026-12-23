@@ -77,7 +77,7 @@ static uint64_t S=88172645463325252ull;static float rnd(){S^=S<<13;S^=S>>7;S^=S<
 #define MAX 80000
 static int cell[G][G][G];
 int main(int c,char**a){
-  V*P=malloc(MAX*12),*N=malloc(MAX*12);int*nx=malloc(MAX*4),n=0;memset(cell,-1,sizeof cell);
+  V*P=malloc(MAX*12),*N=malloc(MAX*12);int*nx=malloc(MAX*4),n=0;char*glass=calloc(MAX,1);memset(cell,-1,sizeof cell);
   // coarse map of cells the surface passes through, so candidates are not wasted on empty space
   enum{C=90};static V near[C*C*C];int nn=0;float w=3.1f/C;
   for(int i=0;i<C;i++)for(int j=0;j<C;j++)for(int k=0;k<C;k++){V p=v(-1.5f+(i+.5f)*w,-1.9f+(j+.5f)*w,-1.5f+(k+.5f)*w);if(p.y<1.2f&&fabsf(sdf(p))<w*1.1f)near[nn++]=p;}
@@ -92,7 +92,9 @@ int main(int c,char**a){
     int ok=1;for(int i=-1;i<2&&ok;i++)for(int j=-1;j<2&&ok;j++)for(int k=-1;k<2&&ok;k++)for(int b=cell[x+i][y+j][z+k];b>=0;b=nx[b]){V e=sub(P[b],p);if(dot(e,e)<m*m){ok=0;break;}}
     if(!ok)continue;P[n]=p;N[n]=grad(p);nx[n]=cell[x][y][z];cell[x][y][z]=n++;
   }
-  for(int i=n-1;i>0;i--){int j=rnd()*(i+1);V q=P[i];P[i]=P[j];P[j]=q;q=N[i];N[i]=N[j];N[j]=q;}
+  // glass behind the eyes and mouth too, so nothing is missing when they move
+  for(int i=0,m=n;i<m&&n<MAX;i++){V h=v(P[i].x/HS,P[i].y/HS,P[i].z/HS);if(h.z>.3f&&mn(eye(h),cursor(h))<0&&rnd()<.62f){P[n]=P[i];N[n]=N[i];glass[n++]=1;}}
+  for(int i=n-1;i>0;i--){int j=rnd()*(i+1);char t=glass[i];glass[i]=glass[j];glass[j]=t;V q=P[i];P[i]=P[j];P[j]=q;q=N[i];N[i]=N[j];N[j]=q;}
   FILE*f=fopen(a[1],"wb");
   for(int i=0;i<n;i++){V p=P[i],m=N[i];
     float o=0;for(int k=0;k<48;k++){ // soft shadow: walk 48 directions and see how open each one is
@@ -100,7 +102,7 @@ int main(int c,char**a){
       float t=.02f,open=1;for(int s=0;s<14&&t<.9f;s++){float d=sdf(v(p.x+l.x*t,p.y+l.y*t,p.z+l.z*t));open=mn(open,cl(6*d/t,0,1));if(open<.02f)break;t+=cl(d,.02f,.15f);}o+=open/48;}
     float sh=.12f+.88f*powf(o,1.1f);int light=0;V h=v(p.x/HS,p.y/HS,p.z/HS),b0=v(p.x,p.y-UP,p.z);float vi=visor(h);
     if(vi<-.012f&&p.z>.3f){sh*=.17f;float g=h.x+h.y*.55f;sh+=.13f*ss(.36f,.375f,g)*ss(.47f,.455f,g)+.10f*ss(.495f,.505f,g)*ss(.535f,.525f,g);}
-    if(eye(h)<0&&p.z>.3f){light=85;sh=1;}else if(cursor(h)<0&&p.z>.3f){light=170;sh=1;}
+    if(glass[i]){}else if(eye(h)<0&&p.z>.3f){light=85;sh=1;}else if(cursor(h)<0&&p.z>.3f){light=170;sh=1;}
     else if((mark(b0)<0&&p.y<-.9f&&p.z>0)||len(sub(h,v(.737f,.945f,-.106f)))<.0535f){light=255;sh=1;}
     int16_t q[3]={p.x/2.4f*32767,p.y/2.4f*32767,p.z/2.4f*32767};int8_t e[4]={m.x*127,m.y*127,m.z*127,(int8_t)(rnd()*254-127)};uint8_t b[2]={cl(sh,0,1)*255,light};
     fwrite(q,2,3,f);fwrite(e,1,4,f);fwrite(b,1,2,f);}

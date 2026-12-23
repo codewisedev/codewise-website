@@ -5,7 +5,11 @@ export const TYPES = ['article', 'project', 'licence', 'experience', 'section'];
 export const DEFAULT_SETTINGS = {
   name: 'Code Wise', headline: 'Software engineer building scalable systems in Go and Node.js', about: '', photo: '', location: '',
   email: '', linkedin: 'https://www.linkedin.com/in/mohamadreyhani/', github: '', website: '',
-  skills: 'Go, Node.js, Scalable system architecture', languages: '', description: '', lang: 'en',
+  skills: '', languages: '', description: '', lang: 'en',
+  product_title: 'Meet Wise, my coding assistant',
+  product_text: 'A desktop workspace that hands your tasks to Claude Code or Codex, then waits for your approval. Free, open source, and its data stays on your computer.',
+  product_url: 'https://github.com/codewisedev/wise', product_button: 'Get Wise on GitHub',
+  product_tasks: 'Fix the login redirect\nAdd pagination to the orders API\nWrite tests for the payment flow\nSpeed up the search query\nDocument the backup steps\nRetry failed webhooks\nCache the product catalog\nClean up old migrations\nAdd dark mode to settings',
 };
 
 const SCHEMA = [

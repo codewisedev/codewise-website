@@ -4,7 +4,7 @@
 :root{--pix:Pixel,Vazir,monospace;--ink:#09090b;--panel:#17151f;--line:#35313f;--edge:#777088;--bone:#eeebf5;--ash:#a9a4b6;--lime:#c8f250;--lilac:#b8a4ff;--red:#ff9c8f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--bone);font:1rem/1.5 Hanken,Vazir,system-ui,sans-serif}
-h1{font-size:1.75rem;margin:0;font-weight:650}p{margin:0}
+h1{font-size:1.75rem;margin:0;font-weight:650}h2{font-size:1.25rem;margin:1rem 0 0;font-weight:650}p{margin:0}
 :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 button,.button{font:inherit;font-weight:550;color:var(--bone);background:none;border:1px solid var(--edge);border-radius:4px;padding:.5rem 1rem;cursor:pointer;text-decoration:none;display:inline-block}
 button:hover,.button:hover{border-color:var(--lime)}
