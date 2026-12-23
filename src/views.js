@@ -31,10 +31,10 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:description" content="${esc(description || s.description || s.headline)}">
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="alternate" type="application/rss+xml" title="${esc(site)}" href="/rss.xml">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=2">
+<script src="/assets/site.js?v=2" defer></script>
 ${extra}
 </head>
 <body class="${home ? 'home' : 'inner'}">

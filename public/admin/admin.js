@@ -157,6 +157,6 @@ function backup() {
 async function load() { state = await call('content'); draw(); }
 function signin(configured) {
   const p = el('input', { type: 'password', autocomplete: 'current-password', required: true }), b = el('button', { className: 'main' }, 'Sign in');
-  app.replaceChildren(el('form', { className: 'login', onsubmit: (e) => { e.preventDefault(); run(b, async () => { await call('login', 'POST', { password: p.value }); await load(); }); } }, el('h1', {}, 'Site editor'), configured ? null : el('p', {}, 'No password is set yet. Run "npm run password" in the project folder, then reload this page.'), field('Password', p), b)); p.focus();
+  app.replaceChildren(el('form', { className: 'login', onsubmit: (e) => { e.preventDefault(); run(b, async () => { await call('login', 'POST', { password: p.value }); await load(); }); } }, el('h1', {}, 'Site editor'), configured ? null : el('p', {}, 'No password is set yet. In Cloudflare, open this Worker, go to Settings, then Variables and Secrets, and add a secret named ADMIN_PASSWORD. Then reload this page.'), field('Password', p), b)); p.focus();
 }
 try { const me = await call('me'); me.admin ? await load() : signin(me.configured); } catch (e) { app.replaceChildren(el('p', { className: 'wait' }, e.message)); }

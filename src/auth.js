@@ -27,7 +27,7 @@ export async function isAdmin(request, env) {
 }
 
 export async function login(request, env, password) {
-  if (!env.ADMIN_PASSWORD) return { error: 'No password is set yet. Run "npm run password" in the project folder.', status: 503 };
+  if (!env.ADMIN_PASSWORD) return { error: 'No password is set yet. In Cloudflare, open this Worker, go to Settings, then Variables and Secrets, and add a secret named ADMIN_PASSWORD.', status: 503 };
   // Count the attempt before checking it, so parallel guesses cannot slip past the limit.
   const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
   const now = Date.now();
