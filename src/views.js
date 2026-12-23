@@ -15,8 +15,8 @@ function layout({ s, items, url, title, description, image, body, home, extra = 
   const full = home ? (s.headline ? `${site}: ${s.headline}` : site) : `${title} | ${site}`;
   const canonical = url.origin + url.pathname;
   const nav = [
-    (has(s.about) || has(s.skills)) && ['/#about', 'About'], items.project.length && ['/projects', 'Projects'],
-    items.article.length && ['/articles', 'Articles'], items.experience.length && ['/#experience', 'Experience'],
+    (has(s.about) || has(s.skills)) && ['/#about', 'About'], items.project.length && ['/#projects', 'Projects', '/projects'],
+    items.article.length && ['/#articles', 'Articles', '/articles'], items.experience.length && ['/#experience', 'Experience'],
     items.licence.length && ['/#licences', 'Licences'], ['/#contact', 'Contact'],
   ].filter(Boolean);
   const img = image && safeUrl(image) ? new URL(image, url.origin).href : '';
@@ -45,7 +45,7 @@ ${extra}
 <header class="nav">
   <a class="brand" href="/" dir="auto">${esc(site)}</a>
   <button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
-  <nav id="links">${nav.map(([h, l]) => `<a href="${h}"${url.pathname === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+  <nav id="links">${nav.map(([h, l, page]) => `<a href="${h}"${page && url.pathname.startsWith(page) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
 </header>
 ${body}
 </body>
@@ -140,7 +140,7 @@ export function entryPage({ s, items, url, e }) {
   ${safeUrl(e.cover) ? `<div class="cover">${cover(e, true)}</div>` : ''}
   <div class="prose">${rich(e.body)}</div>
   ${has(e.tags) ? `<p class="tags">${list(e.tags).map((t) => `<a href="/${e.type}s?tag=${encodeURIComponent(t)}" dir="auto">${esc(t)}</a>`).join('')}</p>` : ''}</article>
-  <nav class="next"><a href="/${e.type}s">All ${e.type}s</a>${!draft && next ? `<a href="/${e.type}s/${encodeURIComponent(next.slug)}" dir="auto">Next: ${esc(next.title)}</a>` : ''}</nav>
+  <nav class="next"><a href="/#${e.type}s">Back to ${e.type}s</a>${!draft && next ? `<a href="/${e.type}s/${encodeURIComponent(next.slug)}" dir="auto">Next: ${esc(next.title)}</a>` : ''}</nav>
   </main>${footer(s)}`;
   return layout({ s, items, url, title: e.title, description: e.summary, image: e.cover, body, noindex: draft,
     extra: p ? '' : ld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: e.title, datePublished: e.date, dateModified: e.updated, author: { '@type': 'Organization', name: s.name } }) });
