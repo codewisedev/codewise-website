@@ -76,4 +76,6 @@ npm run dev
 | `public/assets/prose.css` | How article text looks, on the site and in the editor |
 | `tools/robot.c` | Generates the robot model; only needed to reshape it |
 
+Social icons: Bootstrap Icons, MIT licence.
+
 Fonts: Pixelify Sans, Hanken Grotesk and Vazirmatn, all under the SIL Open Font License.
