@@ -54,6 +54,8 @@ img{max-width:100%;display:block}
 .pitch p{line-height:1.5}
 
 /* tasks travel from the first word, through the robot, to the second */
+/* the finished pile stays below the second word, whatever the window's shape */
+.stage{--up:max(-13vh,calc(-41vh + var(--fs)*1.02 + 5rem))}
 .stage{position:absolute;inset:0;overflow:hidden;perspective:1100px;pointer-events:none;opacity:0;transition:opacity .8s;--gap:min(22.5vw,27rem)}
 .stage.on{opacity:1}
 html:not(.js) .stage,html:not(.js) .pause{display:none}
@@ -65,9 +67,9 @@ html:not(.js) .stage,html:not(.js) .pause{display:none}
 .fly[data-at=q1]{--x:calc(var(--gap)*-1 - 1.4rem);--y:calc(-1vh - 1.7rem);--ry:24deg;--d:-70px;--z:2;--s:1;--o:.6}
 .fly[data-at=q2],.fly[data-at=q3]{--x:calc(var(--gap)*-1 - 2.8rem);--y:calc(-1vh - 3.3rem);--ry:24deg;--d:-140px;--z:1;--s:1;--o:.25}
 .fly[data-at=work]{--x:0px;--y:4vh;--d:90px;--z:6;--s:1.02}
-.fly[data-at=d0]{--x:var(--gap);--y:-13vh;--ry:-24deg;--z:3;--s:1}
-.fly[data-at=d1]{--x:calc(var(--gap) + 1.4rem);--y:calc(-13vh - 1.7rem);--ry:-24deg;--d:-70px;--z:2;--s:1;--o:.45}
-.fly[data-at=gone]{--x:calc(var(--gap) + 3rem);--y:calc(-13vh - 4.5rem);--ry:-24deg;--d:-160px;--z:1;--s:1;--o:0}
+.fly[data-at=d0]{--x:var(--gap);--y:var(--up);--ry:-24deg;--z:3;--s:1}
+.fly[data-at=d1]{--x:calc(var(--gap) + 1.4rem);--y:calc(var(--up) - 1.7rem);--ry:-24deg;--d:-70px;--z:2;--s:1;--o:.45}
+.fly[data-at=gone]{--x:calc(var(--gap) + 3rem);--y:calc(var(--up) - 4.5rem);--ry:-24deg;--d:-160px;--z:1;--s:1;--o:0}
 .task{width:clamp(14.5rem,13.5vw,17.5rem);padding:.8rem .95rem;background:#17151ff2;border:1px solid var(--line);border-radius:.75rem;font-size:clamp(.95rem,.9vw,1.1rem);line-height:1.35;transition:border-color .4s,box-shadow .4s}
 .stage.on .task{animation:float 5s ease-in-out infinite alternate}
 .fly:nth-child(even) .task{animation-delay:-2.4s}
@@ -161,7 +163,7 @@ dt{color:var(--ash)}
 .next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:4rem;padding-top:1.5rem}
 .draft{background:var(--lilac);color:var(--ink);padding:.6rem 1rem;margin-bottom:2rem}
 
-@media (max-height:45rem) and (min-width:68.01rem){.fly:not([data-at=work]){--o:0!important}.promo h1{top:22%}}
+@media (min-width:68.01rem) and (max-height:45rem),(min-width:68.01rem) and (max-width:89rem) and (max-height:51rem),(min-width:68.01rem) and (max-width:100rem) and (max-height:49rem){.fly:not([data-at=work]){--o:0!important}.promo h1{top:22%}}
 @media (max-width:68rem){
   .js .nav{left:1rem;right:1rem;translate:none;justify-content:space-between;padding:.45rem .5rem .45rem 1.2rem;border-radius:1.5rem;flex-wrap:wrap}
   .js .menu{display:block}
@@ -179,7 +181,7 @@ dt{color:var(--ash)}
   .promo h1{top:5.5rem;bottom:auto;height:calc(100svh - 21rem);min-height:20.5rem}
   .promo .intro{position:relative;inset:auto;flex-direction:column-reverse;gap:2.75rem}
   .pitch{width:auto;max-width:26rem}
-  .stage{height:calc(100svh - 14.5rem);min-height:27rem;bottom:auto;--gap:62vw}
+  .stage{height:calc(100svh - 14.5rem);min-height:27rem;bottom:auto;--gap:62vw;--up:-13vh}
   .fly{top:60%}.task{width:13.5rem}
   .pause{top:calc(max(100svh - 14.5rem,27rem) - 4.2rem);bottom:auto;left:calc(var(--gut) - .75rem);translate:none;background:var(--ink)}
   .about>div,.contact>div{width:100%}
