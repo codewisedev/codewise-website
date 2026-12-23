@@ -1,4 +1,4 @@
-import { ensureSchema, getSettings, settingStatements, publicEntries, allEntries, findEntry, cleanEntry, insertEntry, updateEntry, upsertStatement, Invalid } from './db.js';
+import { ensureSchema, getSettings, settingStatements, publicEntries, allEntries, findEntry, cleanEntry, insertEntry, updateEntry, saveOrder, pinArticle, upsertStatement, Invalid } from './db.js';
 import { isAdmin, login, logoutCookie } from './auth.js';
 import { markdown } from './markdown.js';
 import * as view from './views.js';
@@ -49,7 +49,18 @@ async function api(request, env, url) {
   }
   if (path === 'entries' && method === 'POST') return json(await insertEntry(env, await cleanEntry(await request.json())), 201);
 
-  let m = path.match(/^entries\/(\d+)$/);
+  if (path === 'order' && method === 'PUT') {
+    const { type, ids } = await request.json();
+    await saveOrder(env, type, ids);
+    return json({ ok: true });
+  }
+
+  let m = path.match(/^entries\/(\d+)\/pin$/);
+  if (m && method === 'PUT') {
+    const row = await pinArticle(env, Number(m[1]), (await request.json()).on === true);
+    return row ? json(row) : json({ error: 'That article no longer exists.' }, 404);
+  }
+  m = path.match(/^entries\/(\d+)$/);
   if (m && method === 'PUT') {
     const row = await updateEntry(env, Number(m[1]), await cleanEntry(await request.json()));
     return row ? json(row) : json({ error: 'That entry no longer exists.' }, 404);
@@ -114,7 +125,7 @@ export default {
     } catch (e) {
       const isApi = url.pathname.startsWith('/api/');
       if (e instanceof Invalid) return json({ error: e.message }, 400);
-      if (/UNIQUE constraint/.test(e?.message)) return json({ error: 'Another entry already uses this address. Change the address and save again.' }, 409);
+      if (/UNIQUE constraint/.test(e?.message)) return json({ error: 'Another entry was just saved with the same title. Save again.' }, 409);
       if (isApi && e instanceof SyntaxError) return json({ error: 'The request was not valid JSON.' }, 400);
       console.error(e);
       return isApi ? json({ error: 'Something failed on the server. Try again.' }, 500) : new Response('This page could not load. Try again in a minute.', { status: 500 });

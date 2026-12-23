@@ -1,5 +1,6 @@
 import { esc, safeUrl } from './markdown.js';
 import { rich, plain } from './rich.js';
+import { isoDate } from './db.js';
 
 const list = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const has = (s) => String(s ?? '').trim() !== '';
@@ -7,8 +8,18 @@ const day = (d, lang) => {
   const t = new Date(d + 'T00:00:00Z');
   return isNaN(t) ? '' : new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(t);
 };
+const month = (d, lang) => {
+  const iso = isoDate(d), t = new Date(iso.length === 10 ? iso + 'T00:00:00Z' : NaN);
+  return isNaN(t) ? String(d) : new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(t);
+};
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
-const link = (href, label, cls = '') => safeUrl(href) ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(safeUrl(href))}" rel="noopener">${esc(label)}</a>` : '';
+// Every link that leads to another page opens in a new tab. Links within the page being read scroll, and mail links open the mail app.
+const newTabs = (html, home) => html.replace(/<a\b[^>]*>/g, (tag) => {
+  const href = tag.match(/ href="([^"]*)"/)?.[1] ?? '';
+  if (!href || /^(#|mailto:|tel:)/i.test(href) || (home && /^\/(#|$)/.test(href))) return tag;
+  return `${tag.replace(/ (target|rel)="[^"]*"/g, '').slice(0, -1)} target="_blank" rel="noopener" aria-describedby="newtab">`;
+});
+const link = (href, label, cls = '') => safeUrl(href) ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(safeUrl(href))}">${esc(label)}</a>` : '';
 
 function layout({ s, items, url, title, description, image, body, home, extra = '', noindex }) {
   const site = s.name || 'Personal site';
@@ -20,7 +31,7 @@ function layout({ s, items, url, title, description, image, body, home, extra = 
     items.licence.length && ['/#licences', 'Licences'], ['/#contact', 'Contact'],
   ].filter(Boolean);
   const img = image && safeUrl(image) ? new URL(image, url.origin).href : '';
-  return `<!doctype html>
+  return newTabs(`<!doctype html>
 <html lang="${esc(s.lang)}"${s.lang === 'fa' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,7 +46,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:car
 <link rel="icon" href="/assets/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/colours.css">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 <link rel="stylesheet" href="/assets/prose.css">
 <script src="/assets/site.js?v=2" defer></script>
 ${extra}
@@ -48,8 +59,9 @@ ${extra}
   <nav id="links">${nav.map(([h, l, page]) => `<a href="${h}"${page && url.pathname.startsWith(page) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
 </header>
 ${body}
+<span id="newtab" hidden>Opens in a new tab</span>
 </body>
-</html>`;
+</html>`, home);
 }
 
 const cover = (e, eager) => safeUrl(e.cover)
@@ -58,12 +70,11 @@ const cover = (e, eager) => safeUrl(e.cover)
 
 const projectCard = (p) => `<li><a class="project" href="/projects/${encodeURIComponent(p.slug)}">
   <span class="shot">${cover(p)}</span>
-  <span class="ptext" dir="auto"><strong>${esc(p.title)}</strong>${has(p.summary) ? `<span>${esc(p.summary)}</span>` : ''}</span>
-  ${has(p.data.year) ? `<span class="year">${esc(p.data.year)}</span>` : ''}</a></li>`;
+  <span class="ptext" dir="auto"><strong>${esc(p.title)}</strong>${has(p.summary) ? `<span>${esc(p.summary)}</span>` : ''}</span></a></li>`;
 
 const articleRow = (a, s) => `<li><a class="row" href="/articles/${encodeURIComponent(a.slug)}">
-  <time datetime="${esc(a.date)}">${esc(day(a.date, s.lang))}</time>
-  <span dir="auto"><strong>${esc(a.title)}</strong>${has(a.summary) ? `<span>${esc(a.summary)}</span>` : ''}</span></a></li>`;
+  <span class="date"><time datetime="${esc(a.date)}">${esc(day(a.date, s.lang))}</time>${a.sort > 0 ? '<span class="pin">Pinned</span>' : ''}</span>
+  <span class="atext" dir="auto"><strong>${esc(a.title)}</strong>${has(a.summary) ? `<span>${esc(a.summary)}</span>` : ''}</span></a></li>`;
 
 const footer = (s) => `<footer class="foot"><span dir="auto">${esc(s.name)}</span><span>${link(s.linkedin, 'LinkedIn')}${link(s.github, 'GitHub')}${link(s.website, 'Website')}<a href="/rss.xml">RSS</a></span></footer>`;
 
@@ -82,13 +93,13 @@ export function homePage({ s, items, url }) {
     project.length && `<section id="projects"><h2>Projects</h2><ul class="projects">${project.slice(0, 5).map(projectCard).join('')}</ul>${more(project.length, 5, '/projects', `See all ${project.length} projects`)}</section>`,
     article.length && `<section id="articles"><h2>Articles</h2><ul class="rows">${article.slice(0, 5).map((a) => articleRow(a, s)).join('')}</ul>${more(article.length, 5, '/articles', `Read all ${article.length} articles`)}</section>`,
     experience.length && `<section id="experience"><h2>Experience</h2><ol class="jobs">${experience.map((e) => `<li>
-      <p class="when">${esc([e.data.start, e.data.end || (e.data.start ? 'Present' : '')].filter(Boolean).join(' to '))}</p>
-      <div dir="auto"><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p>${has(e.body) ? `<div class="prose">${rich(e.body)}</div>` : ''}</div></li>`).join('')}</ol></section>`,
+      <p class="when">${esc([e.data.start && month(e.data.start, s.lang), e.data.end ? month(e.data.end, s.lang) : e.data.start ? 'Present' : ''].filter(Boolean).join(' to '))}</p>
+      <div dir="auto"><div class="post">${safeUrl(e.cover) ? `<img class="logo" src="${esc(safeUrl(e.cover))}" alt="" loading="lazy">` : ''}<div><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p></div></div>${has(e.body) ? `<div class="prose">${rich(e.body)}</div>` : ''}</div></li>`).join('')}</ol></section>`,
     licence.length && `<section id="licences"><h2>Licences and certifications</h2><ul class="licences">${licence.map((l) => `<li dir="auto">
-      <h3>${esc(l.title)}</h3><p>${esc(l.data.issuer)}</p>
+      ${safeUrl(l.cover) ? `<a class="scan" href="${esc(safeUrl(l.cover))}"><img src="${esc(safeUrl(l.cover))}" alt="${esc(`Certificate: ${l.title}`)}" loading="lazy"></a>` : ''}<h3>${esc(l.title)}</h3><p>${esc(l.data.issuer)}</p>
       <p class="dim">${esc([l.data.issued && `Issued ${l.data.issued}`, l.data.expires && `expires ${l.data.expires}`].filter(Boolean).join(', '))}</p>
       ${has(l.data.credential) ? `<p class="dim">Credential ${esc(l.data.credential)}</p>` : ''}
-      ${link(l.data.url || l.cover, 'View credential')}</li>`).join('')}</ul></section>`,
+      ${link(l.data.url, 'View credential')}</li>`).join('')}</ul></section>`,
     ...section.map((x) => `<section id="${esc(x.slug)}"><h2 dir="auto">${esc(x.title)}</h2><div class="prose">${rich(x.body)}</div></section>`),
   ].filter(Boolean);
   const promo = has(s.product_title), tasks = promo ? String(s.product_tasks).split('\n').map((t) => t.trim()).filter(Boolean).slice(0, 12) : [];
@@ -102,7 +113,7 @@ export function homePage({ s, items, url }) {
   <div class="intro"><div class="who"><p class="line" dir="auto">${esc(s.headline)}</p>
   <p class="acts">${project.length ? `<a class="btn${promo ? '' : ' solid'}" href="#projects">See projects</a>` : ''}${article.length ? '<a class="btn" href="#articles">Read articles</a>' : ''}</p></div>
   ${promo ? `<div class="pitch" dir="auto"><h2>${esc(s.product_title)}</h2><p>${esc(s.product_text)}</p>
-  <p class="acts">${link(s.product_url, s.product_button || 'Learn more', 'btn solid get').replace('rel="noopener">', 'target="_blank" rel="noopener">').replace('</a>', '<span class="sr"> (opens in a new tab)</span></a>')}</p></div>` : ''}</div>
+  <p class="acts">${link(s.product_url, s.product_button || 'Learn more', 'btn solid get')}</p></div>` : ''}</div>
 </section>
 ${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>About</h2>${has(s.about) ? `<div class="prose big">${rich(s.about)}</div>` : ''}
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''}
@@ -116,11 +127,11 @@ ${panels.length ? `<div class="sheet">${panels.join('')}</div>` : ''}
 
 export function listPage({ s, items, url, type }) {
   const p = type === 'project', title = p ? 'Projects' : 'Articles', all = items[type];
-  const tags = [...new Set(all.flatMap((a) => list(a.tags)))], tag = url.searchParams.get('tag') ?? '';
+  const tags = [...new Set(all.flatMap((a) => list(a.tags)))], key = p ? 'skill' : 'tag', tag = url.searchParams.get(key) ?? '';
   const shown = tag ? all.filter((a) => list(a.tags).includes(tag)) : all;
   const path = p ? '/projects' : '/articles';
   const body = `<main id="main" class="page"><h1>${title}</h1>
-  ${tags.length > 1 ? `<nav class="tags" aria-label="Filter by topic"><a href="${path}"${tag ? '' : ' aria-current="true"'}>All</a>${tags.map((t) => `<a href="${path}?tag=${encodeURIComponent(t)}"${t === tag ? ' aria-current="true"' : ''} dir="auto">${esc(t)}</a>`).join('')}</nav>` : ''}
+  ${tags.length > 1 ? `<nav class="tags" aria-label="Filter by ${key}"><a href="${path}"${tag ? '' : ' aria-current="true"'}>All</a>${tags.map((t) => `<a href="${path}?${key}=${encodeURIComponent(t)}"${t === tag ? ' aria-current="true"' : ''} dir="auto">${esc(t)}</a>`).join('')}</nav>` : ''}
   ${shown.length ? `<ul class="${p ? 'projects' : 'rows'}">${shown.map((e) => p ? projectCard(e) : articleRow(e, s)).join('')}</ul>` : `<p>Nothing here yet. <a href="${tag ? path : '/'}">${tag ? 'Show everything' : 'Go to the home page'}</a>.</p>`}
   </main>${footer(s)}`;
   return layout({ s, items, url, title, body });
@@ -129,7 +140,7 @@ export function listPage({ s, items, url, type }) {
 export function entryPage({ s, items, url, e }) {
   const p = e.type === 'project', d = e.data, draft = e.status !== 'published';
   const siblings = items[e.type], next = siblings[siblings.findIndex((x) => x.id === e.id) + 1];
-  const facts = p ? [['Role', d.role], ['Client', d.client], ['Year', d.year]].filter(([, v]) => has(v)) : [];
+  const facts = p ? [['Role', d.role]].filter(([, v]) => has(v)) : [];
   const minutes = Math.max(1, Math.round(plain(rich(e.body)).split(' ').length / 220));
   const body = `<main id="main" class="page entry">
   ${draft ? '<p class="draft">Draft preview. Only you can see this page.</p>' : ''}
@@ -139,7 +150,7 @@ export function entryPage({ s, items, url, e }) {
   ${p ? link(d.url, 'Visit the project', 'btn solid') : ''}</header>
   ${safeUrl(e.cover) ? `<div class="cover">${cover(e, true)}</div>` : ''}
   <div class="prose">${rich(e.body)}</div>
-  ${has(e.tags) ? `<p class="tags">${list(e.tags).map((t) => `<a href="/${e.type}s?tag=${encodeURIComponent(t)}" dir="auto">${esc(t)}</a>`).join('')}</p>` : ''}</article>
+  ${has(e.tags) ? `${p ? '<h2 class="skills">Skills</h2>' : ''}<p class="tags">${list(e.tags).map((t) => `<a href="/${e.type}s?${p ? 'skill' : 'tag'}=${encodeURIComponent(t)}" dir="auto">${esc(t)}</a>`).join('')}</p>` : ''}</article>
   <nav class="next"><a href="/#${e.type}s">Back to ${e.type}s</a>${!draft && next ? `<a href="/${e.type}s/${encodeURIComponent(next.slug)}" dir="auto">Next: ${esc(next.title)}</a>` : ''}</nav>
   </main>${footer(s)}`;
   return layout({ s, items, url, title: e.title, description: e.summary, image: e.cover, body, noindex: draft,

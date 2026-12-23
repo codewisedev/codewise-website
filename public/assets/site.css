@@ -15,7 +15,6 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px;text-de
 a:hover{text-decoration-color:var(--main)}
 :focus-visible{outline:2px solid var(--main);outline-offset:4px}
 img{max-width:100%;display:block}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;top:-5rem;inset-inline-start:1rem;background:var(--main);color:var(--ink);padding:.6rem 1rem;z-index:20}
 .skip:focus{top:1rem}
 .dim,.org{color:var(--ash)}
@@ -116,32 +115,37 @@ dt{color:var(--ash)}
 .projects li:first-child{grid-column:1/-1}
 .projects li:nth-child(5n+4){grid-column:span 2}.projects li:nth-child(5n+5){grid-column:span 4}
 .projects li:last-child:nth-child(even){grid-column:1/-1}
-.project{display:grid;grid-template-columns:1fr auto;gap:1rem 1.5rem;text-decoration:none}
-.shot{grid-column:1/-1;height:clamp(13rem,26vw,24rem);overflow:hidden;background:var(--ink);display:grid}
+.project{display:grid;gap:1rem;text-decoration:none}
+.shot{height:clamp(13rem,26vw,24rem);overflow:hidden;background:var(--ink);display:grid}
 .projects li:first-child .shot{height:clamp(15rem,40vw,36rem)}
 .shot img{width:100%;height:100%;object-fit:cover}
 .noimg{place-self:center;font:500 9rem/1 var(--pix);color:var(--second)}
 .ptext strong{display:block;font-size:1.35rem;line-height:1.3;font-weight:650}
 .ptext span{color:var(--ash);display:block;max-width:60ch}
-.year{color:var(--ash);line-height:1.75rem}
 .project:hover strong,.row:hover strong{color:var(--main)}
 
 .rows li{border-top:1px solid var(--line)}
 .rows li:last-child{border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:13rem 1fr;gap:.25rem 2rem;padding:1.5rem 0;text-decoration:none}
 .row time{color:var(--ash);line-height:2rem}
+.pin{color:var(--second);margin-inline-start:.75rem}
 .row strong{display:block;font-size:1.5rem;line-height:2rem;font-weight:600}
-.row span span{color:var(--ash);display:block;max-width:65ch;margin-top:.25rem}
+.atext span{color:var(--ash);display:block;max-width:65ch;margin-top:.25rem}
 
 .jobs{display:grid;gap:3rem}
 .jobs>li{display:grid;grid-template-columns:13rem 1fr;gap:.25rem 2rem}
 .jobs .when{color:var(--second)}
 .jobs>li>div>*+*{margin-top:.5rem}
 .jobs>li>div{max-width:65ch}
+.post{display:flex;gap:1rem;align-items:center}
+.logo{width:3.5rem;height:3.5rem;flex:none;object-fit:contain;background:var(--bone);border-radius:.5rem}
 
 .licences{columns:2;column-gap:3rem}
 .licences li{break-inside:avoid;padding-bottom:2.25rem}
 .licences a{color:var(--main)}
+.scan{display:block;margin-bottom:1rem;max-width:26rem}
+.scan img{width:100%;border:1px solid var(--line)}
+.scan:hover img{border-color:var(--main)}
 
 .contact{padding-top:12rem}
 .mail{font-size:clamp(1.3rem,2.4vw,2.2rem);margin-bottom:2rem;overflow-wrap:anywhere}
@@ -160,6 +164,7 @@ dt{color:var(--ash)}
 .entry .prose{margin-top:3rem}
 .tags{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-bottom:3rem}
 .entry .tags{margin:3rem 0 0}
+.skills{font-size:1.75rem;margin-top:3rem}.entry .skills+.tags{margin-top:1rem}
 .tags a[aria-current]{color:var(--main)}
 .next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:4rem;padding-top:1.5rem}
 .draft{background:var(--second);color:var(--ink);padding:.6rem 1rem;margin-bottom:2rem}

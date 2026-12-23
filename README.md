@@ -39,6 +39,10 @@ Open `/admin`. New entries are drafts until you choose Publish. Drafts have a pr
 
 The text editor works like a word processor. Type `/` for headings, lists, checklists, tables, code, callouts, images and videos. Paste from Word, Google Docs or Markdown, and drop images straight in. Persian and Arabic paragraphs run right to left on their own. Ctrl+S (or ⌘S) saves, and unsaved text is kept in your browser until you save it.
 
+Projects, positions, licences and extra sections appear in the order you drag them into in the panel; new ones start at the top. Articles are always sorted by date, latest first, with pinned articles above the rest.
+
+Page addresses are made from the title. A draft's address follows its title; after publishing it stays the same, so shared links keep working.
+
 Use Import and export for a backup of all text. Uploaded files are not included in it.
 
 ## Promote a product in the hero
