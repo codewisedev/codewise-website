@@ -15,6 +15,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px;text-de
 a:hover{text-decoration-color:var(--lime)}
 :focus-visible{outline:2px solid var(--lime);outline-offset:4px}
 img{max-width:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;top:-5rem;inset-inline-start:1rem;background:var(--lime);color:var(--ink);padding:.6rem 1rem;z-index:20}
 .skip:focus{top:1rem}
 .dim,.org{color:var(--ash)}
@@ -51,7 +52,7 @@ img{max-width:100%;display:block}
 .promo .intro{gap:30vw;pointer-events:none}.intro>*{pointer-events:auto}
 .pitch{width:max(19.5rem,calc(var(--fs)*2.14));flex:none}
 .pitch h2{font-size:1.7rem;line-height:1.1;margin-bottom:.75rem}
-.pitch p{line-height:1.5}
+.pitch p{line-height:1.5;text-wrap:pretty}
 
 /* tasks travel from the first word, through the robot, to the second */
 /* the finished pile stays below the second word, whatever the window's shape */
@@ -163,7 +164,7 @@ dt{color:var(--ash)}
 .next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:4rem;padding-top:1.5rem}
 .draft{background:var(--lilac);color:var(--ink);padding:.6rem 1rem;margin-bottom:2rem}
 
-@media (min-width:68.01rem) and (max-height:45rem),(min-width:68.01rem) and (max-width:89rem) and (max-height:51rem),(min-width:68.01rem) and (max-width:100rem) and (max-height:49rem){.fly:not([data-at=work]){--o:0!important}.promo h1{top:22%}}
+@media (min-width:68.01rem) and (max-height:45rem),(min-width:68.01rem) and (max-width:89rem) and (max-height:51rem),(min-width:68.01rem) and (max-width:100rem) and (max-height:51rem){.fly:not([data-at=work]){--o:0!important}.promo h1{top:22%}}
 @media (max-width:68rem){
   .js .nav{left:1rem;right:1rem;translate:none;justify-content:space-between;padding:.45rem .5rem .45rem 1.2rem;border-radius:1.5rem;flex-wrap:wrap}
   .js .menu{display:block}

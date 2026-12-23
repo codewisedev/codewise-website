@@ -101,7 +101,7 @@ export function homePage({ s, items, url }) {
   <div class="intro"><div class="who"><p class="line" dir="auto">${esc(s.headline)}</p>
   <p class="acts">${project.length ? `<a class="btn${promo ? '' : ' solid'}" href="#projects">See projects</a>` : ''}${article.length ? '<a class="btn" href="#articles">Read articles</a>' : ''}</p></div>
   ${promo ? `<div class="pitch" dir="auto"><h2>${esc(s.product_title)}</h2><p>${esc(s.product_text)}</p>
-  <p class="acts">${link(s.product_url, s.product_button || 'Learn more', 'btn solid get')}</p></div>` : ''}</div>
+  <p class="acts">${link(s.product_url, s.product_button || 'Learn more', 'btn solid get').replace('rel="noopener">', 'target="_blank" rel="noopener">').replace('</a>', '<span class="sr"> (opens in a new tab)</span></a>')}</p></div>` : ''}</div>
 </section>
 ${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>About</h2>${has(s.about) ? `<div class="prose big">${rich(s.about)}</div>` : ''}
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''}

@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS = {
   email: '', linkedin: 'https://www.linkedin.com/in/mohamadreyhani/', github: '', website: '',
   skills: '', languages: '', description: '', lang: 'en',
   product_title: 'Meet Wise, my coding assistant',
-  product_text: 'A desktop workspace that hands your tasks to Claude Code or Codex, then waits for your approval. Free, open source, and its data stays on your computer.',
+  product_text: 'Hand off the work. Keep the final say. Wise puts Claude Code or Codex on your tasks, in a safe copy of your code, and nothing ships until you approve. Free, open source, no tracking.',
   product_url: 'https://github.com/codewisedev/wise', product_button: 'Get Wise on GitHub',
   product_tasks: 'Fix the login redirect\nAdd pagination to the orders API\nWrite tests for the payment flow\nSpeed up the search query\nDocument the backup steps\nRetry failed webhooks\nCache the product catalog\nClean up old migrations\nAdd dark mode to settings',
 };
