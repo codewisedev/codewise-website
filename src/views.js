@@ -48,9 +48,9 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:car
 <link rel="icon" href="/assets/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/colours.css">
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
 <link rel="stylesheet" href="/assets/prose.css">
-<script src="/assets/site.js?v=2" defer></script>
+<script src="/assets/site.js?v=3" defer></script>
 ${extra}
 </head>
 <body class="${home ? 'home' : 'inner'}">
@@ -61,6 +61,7 @@ ${extra}
   <nav id="links">${nav.map(([h, l, page]) => `<a href="${h}"${page && url.pathname.startsWith(page) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
 </header>
 ${body}
+<button type="button" class="up" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 14V3M3 8l5-5 5 5"/></svg></button>
 <span id="newtab" hidden>Opens in a new tab</span>
 </body>
 </html>`, home);

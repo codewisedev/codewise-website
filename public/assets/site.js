@@ -5,6 +5,11 @@ menu.addEventListener('click', () => setMenu(!links.classList.contains('open')))
 links.addEventListener('click', () => setMenu(false));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
+// The button back to the top appears after most of a screen has been scrolled.
+const up = document.querySelector('.up'), showUp = () => up.classList.toggle('show', scrollY > innerHeight * .8);
+addEventListener('scroll', showUp, { passive: true }); addEventListener('resize', showUp); showUp();
+up.addEventListener('click', () => { scrollTo(0, 0); document.querySelector('.brand').focus({ preventScroll: true }); });
+
 // What the robot is reacting to; the task cards set these.
 const bot = { focus: null, smile: 0, work: 0, pulse: 9, logo: false, ready: false };
 
