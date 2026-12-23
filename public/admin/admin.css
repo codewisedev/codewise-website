@@ -1,0 +1,44 @@
+@font-face{font-family:Hanken;src:url(/assets/sans.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Vazir;src:url(/assets/arabic.woff2) format("woff2");font-weight:100 900;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+:root{--ink:#09090b;--panel:#17151f;--line:#35313f;--edge:#777088;--bone:#eeebf5;--ash:#a9a4b6;--lime:#c8f250;--lilac:#b8a4ff;--red:#ff9c8f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--bone);font:1rem/1.5 Hanken,Vazir,system-ui,sans-serif}
+h1{font-size:1.75rem;margin:0;font-weight:650}p{margin:0}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button,.button{font:inherit;font-weight:550;color:var(--bone);background:none;border:1px solid var(--edge);border-radius:4px;padding:.5rem 1rem;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.button:hover{border-color:var(--lime)}
+button.main{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+button.danger{color:var(--red)}
+button:disabled{opacity:.5;cursor:wait}
+input,textarea,select{font:inherit;width:100%;color:var(--bone);background:var(--ink);border:1px solid var(--edge);border-radius:4px;padding:.55rem .7rem}
+label{display:grid;gap:.35rem;align-content:start}label>span{font-weight:550}small{color:var(--ash);font-size:.875rem}
+.wait,.login{max-width:22rem;margin:20vh auto;padding:0 1.25rem}
+.login{display:grid;gap:1.25rem}
+.shell{display:grid;grid-template-columns:14rem 1fr;min-height:100vh}
+.side{background:var(--panel);padding:1.25rem .75rem;display:flex;flex-direction:column;gap:.15rem;position:sticky;top:0;height:100vh}
+.side button{border-color:transparent;text-align:start;display:flex;justify-content:space-between;font-weight:450}
+.side button[aria-current]{background:var(--ink);color:var(--lime)}
+.side .gap{flex:1}
+.side small{font-variant-numeric:tabular-nums}
+main{padding:2rem clamp(1rem,4vw,3.5rem) 5rem;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1.75rem}.head h1{margin-inline-end:auto}
+.items{list-style:none;margin:0;padding:0}
+.items li{border-top:1px solid var(--line)}
+.items button{width:100%;border:0;border-radius:0;text-align:start;display:grid;grid-template-columns:1fr 7rem 7rem;gap:1rem;padding:.9rem .5rem}
+.items button:hover{background:var(--panel)}
+.items .on{color:var(--lime)}.items .off,.items time{color:var(--ash);font-weight:400}
+.empty{color:var(--ash);max-width:50ch;margin-bottom:1.5rem}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 18rem;gap:2.5rem}
+.col{display:grid;gap:1.25rem;align-content:start;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.title{font-size:1.5rem;font-weight:650}
+.bar{display:flex;flex-wrap:wrap;gap:.35rem}.bar button{padding:.25rem .65rem;font-size:.9rem}.bar button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+textarea{resize:vertical;min-height:6rem}textarea.body{min-height:55vh;line-height:1.7}
+.view{min-height:55vh;border:1px solid var(--line);border-radius:4px;padding:1rem 1.25rem;overflow-wrap:anywhere}.view img{max-width:100%}.view a{color:var(--lime)}
+.thumb{max-width:100%;max-height:10rem;object-fit:contain;justify-self:start;background:var(--panel)}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:1.25rem;list-style:none;padding:0;margin:0}
+.media li{display:grid;gap:.5rem;align-content:start;overflow-wrap:anywhere}.media img,.media .doc{width:100%;height:8rem;object-fit:cover;background:var(--panel);display:grid;place-items:center}
+.stack{display:grid;gap:1.25rem;max-width:44rem}
+.rowb{display:flex;flex-wrap:wrap;gap:.5rem}
+#toast{position:fixed;bottom:1.25rem;left:50%;translate:-50% 0;background:var(--bone);color:var(--ink);padding:.65rem 1.1rem;border-radius:4px;max-width:90vw;z-index:9}#toast:empty{display:none}#toast.bad{background:var(--red)}
+@media(max-width:56rem){.shell{display:block}.side{position:static;height:auto;flex-direction:row;overflow-x:auto}.side button{flex:none;gap:.5rem}.form,.two{grid-template-columns:minmax(0,1fr)}.items button{grid-template-columns:1fr auto}.items time{display:none}}

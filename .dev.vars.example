@@ -1,0 +1,2 @@
+# Copy to .dev.vars to run the site on your own computer
+ADMIN_PASSWORD="choose-a-local-password"

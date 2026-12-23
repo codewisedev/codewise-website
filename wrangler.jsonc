@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // This becomes part of your address: https://<name>.<your-subdomain>.workers.dev
+  "name": "codewise-website",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" },
+  // No ids here on purpose: the first deploy creates the database and the image store for you.
+  "d1_databases": [{ "binding": "DB", "database_name": "personal-site" }],
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "observability": { "enabled": true }
+}
