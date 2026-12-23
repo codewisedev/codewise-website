@@ -76,7 +76,7 @@ const Callout = Node.create({
   parseHTML: () => [{ tag: 'aside' }], renderHTML: ({ HTMLAttributes }) => ['aside', HTMLAttributes, 0],
 });
 const Colour = Mark.create({
-  name: 'colour', addAttributes: () => ({ value: { default: 'lime', parseHTML: (e) => e.getAttribute('data-color'), renderHTML: (a) => ({ 'data-color': a.value }) } }),
+  name: 'colour', addAttributes: () => ({ value: { default: 'main', parseHTML: (e) => e.getAttribute('data-color'), renderHTML: (a) => ({ 'data-color': a.value }) } }),
   parseHTML: () => [{ tag: 'span[data-color]' }], renderHTML: ({ HTMLAttributes }) => ['span', HTMLAttributes, 0],
 });
 const plainTable = Table.extend({ renderHTML: () => ['table', ['tbody', 0]] });
@@ -155,7 +155,7 @@ export function createEditor({ html = '', tall = true, label = 'Text', upload, p
   const mod = /Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl+';
   const block = h('select', { 'aria-label': 'Text style', onchange: () => { const b = BLOCKS.find((x) => x[0] === block.value); b?.[3](); } }, BLOCKS.slice(0, 4).map((b) => h('option', { value: b[0] }, b[0])));
   watch.push(() => { block.value = [2, 3, 4].map((l, i) => ed.isActive('heading', { level: l }) && BLOCKS[i + 1][0]).find(Boolean) || 'Text'; });
-  const colour = h('select', { 'aria-label': 'Text colour', onchange: () => { colour.value ? chain().setMark('colour', { value: colour.value }).run() : chain().unsetMark('colour').run(); } }, [['', 'Default colour'], ['lime', 'Lime'], ['lilac', 'Lilac'], ['grey', 'Grey']].map(([v, t]) => h('option', { value: v }, t)));
+  const colour = h('select', { 'aria-label': 'Text colour', onchange: () => { colour.value ? chain().setMark('colour', { value: colour.value }).run() : chain().unsetMark('colour').run(); } }, [['', 'Default colour'], ['main', 'Turquoise'], ['second', 'Saffron'], ['grey', 'Grey']].map(([v, t]) => h('option', { value: v }, t)));
   watch.push(() => { colour.value = ed.getAttributes('colour').value ?? ''; });
   const setBlock = (a) => { chain().updateAttributes('paragraph', a).updateAttributes('heading', a).run(); };
   const has = (a) => ed.isActive('paragraph', a) || ed.isActive('heading', a);
@@ -227,7 +227,7 @@ export function createEditor({ html = '', tall = true, label = 'Text', upload, p
   ed = new Editor({
     element: area, content: html, injectCSS: false,
     extensions: [
-      StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3, 4] }, dropcursor: { color: '#c8f250', width: 2 }, link: { openOnClick: false, autolink: true, linkOnPaste: true, defaultProtocol: 'https', protocols: ['http', 'https', 'mailto', 'tel'], HTMLAttributes: { rel: null, target: null, class: null } } }),
+      StarterKit.configure({ codeBlock: false, heading: { levels: [2, 3, 4] }, dropcursor: { color: 'var(--main)', width: 2 }, link: { openOnClick: false, autolink: true, linkOnPaste: true, defaultProtocol: 'https', protocols: ['http', 'https', 'mailto', 'tel'], HTMLAttributes: { rel: null, target: null, class: null } } }),
       CodeBlockLowlight.configure({ lowlight, defaultLanguage: null, enableTabIndentation: true, tabSize: 2 }), Highlight, Subscript, Superscript, TaskList, Task.configure({ nested: true }),
       plainTable.configure({ resizable: false }), TableRow, cell(TableHeader, 'th'), cell(TableCell, 'td'), Picture, Video, Callout, Colour, Direction, Slash, Keys, CharacterCount,
       Placeholder.configure({ placeholder: tall ? 'Write here, or type / to insert something' : 'Write here' }),

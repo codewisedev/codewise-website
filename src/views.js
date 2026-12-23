@@ -26,14 +26,15 @@ function layout({ s, items, url, title, description, image, body, home, extra = 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description || s.description || s.headline || site)}">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#06171a">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canonical)}">`}
 <meta property="og:title" content="${esc(home ? full : title)}"><meta property="og:type" content="${home ? 'website' : 'article'}">
 <meta property="og:description" content="${esc(description || s.description || s.headline)}">
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="alternate" type="application/rss+xml" title="${esc(site)}" href="/rss.xml">
-<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/assets/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/colours.css">
 <link rel="stylesheet" href="/assets/site.css?v=2">
 <link rel="stylesheet" href="/assets/prose.css">
 <script src="/assets/site.js?v=2" defer></script>

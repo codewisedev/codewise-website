@@ -20,7 +20,7 @@ async function robot(canvas) {
 
   const VS = `#version 300 es
   layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNor; layout(location=2) in vec2 aLit; layout(location=3) in vec3 aMark; layout(location=4) in vec3 aMarkNor;
-  uniform float uTime, uBurst, uScale, uAspect, uPx, uDim, uBlink, uSmile, uPulse, uLogo; uniform vec2 uTurn, uOffset, uLook; uniform vec3 uTouch;
+  uniform float uTime, uBurst, uScale, uAspect, uPx, uDim, uBlink, uSmile, uPulse, uLogo; uniform vec2 uTurn, uOffset, uLook; uniform vec3 uMain, uSecond, uText; uniform vec3 uTouch;
   out vec3 vColor;
   void main(){
     vec3 p = aPos*2.4, n = normalize(aNor.xyz); float s = aNor.w;
@@ -51,9 +51,9 @@ async function robot(canvas) {
     gl_Position = vec4(q.x/uAspect + uOffset.x, q.y + uOffset.y, clamp((z-1.)/12.,0.,1.)*2.-1., 1.);
     float face = max(smoothstep(-.05,.1,m.z), sin(f*3.14159)*.9), light = max(0., dot(m, normalize(vec3(-.55,.6,.6))));
     float rim = pow(1.-abs(m.z),3.)*.35;
-    float hue = smoothstep(-.35,.35, sin(p.y*1.7 + p.x*1.1 + uTime*.22));
-    vec3 tint = mix(vec3(.784,.949,.314), vec3(.722,.643,1.), hue);
-    vec3 glow = mix(vec3(.93,1.,.80), tint, .25) * (1. - cursor*step(.5, fract(uTime*.8)));
+    float hue = smoothstep(.0,.7, sin(p.y*1.7 + p.x*1.1 + uTime*.22));
+    vec3 tint = mix(uMain, uSecond, hue);
+    vec3 glow = mix(uText, tint, .22) * (1. - cursor*step(.5, fract(uTime*.8)));
     vec3 body = tint*(.06 + 1.12*light + rim)*mix(aLit.x, 1., f) + tint*wave*.8;
     vColor = mix(mix(body, glow, lit), tint*.75, uBurst)*uDim;
     gl_PointSize = max(1., uPx*uScale*6./z*mix(1.,.8,uBurst)) * max(face, step(.2,uBurst));
@@ -79,6 +79,13 @@ async function robot(canvas) {
   gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 0);
   gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, 24, 12);
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+
+  // colours come from colours.css
+  const css = getComputedStyle(document.documentElement);
+  for (const [name, key] of [['Main', '--main'], ['Second', '--second'], ['Text', '--bone']]) {
+    const hex = parseInt(css.getPropertyValue(key).trim().slice(1), 16);
+    gl.uniform3f(gl.getUniformLocation(prog, 'u' + name), (hex >> 16) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255);
+  }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (s) => document.querySelector(s), about = $('.about'), sheet = $('.sheet'), contact = $('.contact');
@@ -201,7 +208,7 @@ function tasks(stage) {
   function ask() { if (!frame) frame = requestAnimationFrame(tick); }
   function tick(now) {
     frame = 0; const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (paused || !seen) { bot.focus = null; return; }
+    if (paused || !seen) { bot.focus = null; bot.smile = bot.work = 0; return; }
     clock += dt; STEPS[step]();
     if (active) { const r = active.querySelector('.task').getBoundingClientRect(); bot.focus = { x: (r.left + r.width / 2) / innerWidth * 2 - 1, y: 1 - (r.top + r.height / 2) / innerHeight * 2 }; } else bot.focus = null;
     ask();

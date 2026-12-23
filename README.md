@@ -60,7 +60,8 @@ npm run dev
 | `src/views.js` | Page templates |
 | `src/db.js` | Tables and default profile |
 | `src/auth.js` | Sign-in and sessions |
-| `public/assets/site.css` | Colours, type and layout |
+| `public/assets/colours.css` | All the colours, in one place |
+| `public/assets/site.css` | Type and layout |
 | `public/assets/site.js` | The point robot and the menu |
 | `public/admin/` | The panel |
 | `editor/` | The text editor (Tiptap). Run `npm run build:editor` after changing it |

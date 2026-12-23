@@ -1,0 +1,15 @@
+/* The Code Wise colours. The site, the robot, the editor and the panel all read them from here. */
+:root{
+  --main:#22d3c5;     /* turquoise: logo, buttons, links, finished work */
+  --second:#ffb52e;   /* saffron: whatever needs attention */
+  --ink:#06171a;      /* page background, and text on the two colours */
+  --panel:#0d272b;    /* raised surfaces */
+  --line:#23474c;     /* dividers */
+  --edge:#5f8a8c;     /* borders of controls */
+  --bone:#ecf7f5;     /* text */
+  --ash:#94b2b3;      /* quiet text */
+  --busy:#8fd0ff;     /* work in progress */
+  --warn:#ff8a5c;     /* warnings */
+  --bad:#ff9d8f;      /* errors and deletions */
+  color-scheme:dark;
+}

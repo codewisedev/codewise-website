@@ -16,7 +16,7 @@ const CELL = { ...DIR, colspan: number, rowspan: number };
 const ALLOW = {
   p: BLOCK, h2: BLOCK, h3: BLOCK, h4: BLOCK, br: {}, hr: {}, strong: {}, b: {}, em: {}, i: {}, u: {}, s: {}, del: {}, sub: {}, sup: {}, mark: {},
   a: { href: url, title: text }, blockquote: DIR, pre: {}, code: { class: (x) => (/^language-[\w-]+$/.test(x) ? x : null) },
-  span: { 'data-color': oneOf('lime', 'lilac', 'grey'), class: (x) => (/^hljs-[\w-]+( [a-z]+_)*$/.test(x) ? x : null) },
+  span: { 'data-color': oneOf('main', 'second', 'grey'), class: (x) => (/^hljs-[\w-]+( [a-z]+_)*$/.test(x) ? x : null) },
   ul: { ...DIR, 'data-type': oneOf('taskList') }, ol: { ...DIR, start: number }, li: { ...DIR, 'data-type': oneOf('taskItem'), 'data-checked': oneOf('true', 'false') }, div: DIR,
   table: DIR, thead: {}, tbody: {}, tr: {}, th: CELL, td: CELL,
   figure: { 'data-size': oneOf('small', 'medium', 'wide') }, figcaption: DIR, img: { src: url, alt: text, title: text },
