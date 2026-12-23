@@ -83,11 +83,10 @@ dt{color:var(--ash)}
 .row span span{color:var(--ash);display:block;max-width:65ch;margin-top:.25rem}
 
 .jobs{display:grid;gap:3rem}
-.jobs li{display:grid;grid-template-columns:13rem 1fr;gap:.25rem 2rem}
+.jobs>li{display:grid;grid-template-columns:13rem 1fr;gap:.25rem 2rem}
 .jobs .when{color:var(--lilac)}
-.jobs div>*+*{margin-top:.5rem}
-.jobs div{max-width:65ch}
-.jobs ul{list-style:disc;padding-inline-start:1.2rem}
+.jobs>li>div>*+*{margin-top:.5rem}
+.jobs>li>div{max-width:65ch}
 
 .licences{columns:2;column-gap:3rem}
 .licences li{break-inside:avoid;padding-bottom:2.25rem}
@@ -129,7 +128,7 @@ dt{color:var(--ash)}
   .about>div,.contact>div{width:100%}
   .about{align-items:start}
   .projects{display:block}.projects li+li{margin-top:2.5rem}
-  .row,.jobs li{grid-template-columns:1fr}
+  .row,.jobs>li{grid-template-columns:1fr}
   .licences{columns:1}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .hero .l,.js .hero .r{animation:none}}

@@ -76,7 +76,7 @@ export function homePage({ s, items, url }) {
     article.length && `<section id="articles"><h2>Articles</h2><ul class="rows">${article.slice(0, 5).map((a) => articleRow(a, s)).join('')}</ul>${more(article.length, 5, '/articles', `Read all ${article.length} articles`)}</section>`,
     experience.length && `<section id="experience"><h2>Experience</h2><ol class="jobs">${experience.map((e) => `<li>
       <p class="when">${esc([e.data.start, e.data.end || (e.data.start ? 'Present' : '')].filter(Boolean).join(' to '))}</p>
-      <div dir="auto"><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p>${rich(e.body)}</div></li>`).join('')}</ol></section>`,
+      <div dir="auto"><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p>${has(e.body) ? `<div class="prose">${rich(e.body)}</div>` : ''}</div></li>`).join('')}</ol></section>`,
     licence.length && `<section id="licences"><h2>Licences and certifications</h2><ul class="licences">${licence.map((l) => `<li dir="auto">
       <h3>${esc(l.title)}</h3><p>${esc(l.data.issuer)}</p>
       <p class="dim">${esc([l.data.issued && `Issued ${l.data.issued}`, l.data.expires && `expires ${l.data.expires}`].filter(Boolean).join(', '))}</p>
