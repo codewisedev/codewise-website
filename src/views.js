@@ -48,7 +48,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:car
 <link rel="icon" href="/assets/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/colours.css">
-<link rel="stylesheet" href="/assets/site.css?v=5">
+<link rel="stylesheet" href="/assets/site.css?v=6">
 <link rel="stylesheet" href="/assets/prose.css">
 <script src="/assets/site.js?v=2" defer></script>
 ${extra}
