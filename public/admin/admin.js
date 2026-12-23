@@ -178,7 +178,7 @@ function frame(content) {
   editors = editors.filter((x) => content.flat(9).some((n) => n?.contains?.(x.node)));
   const go = (id, label, count) => el('button', { type: 'button', 'aria-current': tab === id ? 'page' : null, onclick: () => { if (leave()) { dirty = false; tab = id; draw(); } } }, label, count == null ? '' : el('small', {}, String(count)));
   app.replaceChildren(el('div', { className: 'shell' }, el('nav', { className: 'side', 'aria-label': 'Editor' },
-    go('profile', 'Profile and about'), Object.entries(TYPES).map(([k, t]) => go(k, t.many, state.entries.filter((e) => e.type === k).length)), go('media', 'Files', state.media.length), go('backup', 'Import and export'),
+    go('profile', 'Profile and about'), go('contact', 'Contact and social'), Object.entries(TYPES).map(([k, t]) => go(k, t.many, state.entries.filter((e) => e.type === k).length)), go('media', 'Files', state.media.length), go('backup', 'Import and export'),
     el('span', { className: 'gap' }), el('a', { className: 'button', href: '/', target: '_blank' }, 'View site'),
     el('button', { type: 'button', onclick: async () => { if (!leave()) return; dirty = false; await call('logout', 'POST').catch(() => {}); location.reload(); } }, 'Sign out')), el('main', {}, content)));
   scrollTo(0, 0);
@@ -187,6 +187,7 @@ const head = (title, ...b) => el('div', { className: 'head' }, el('h1', {}, titl
 
 function draw() {
   if (tab === 'profile') return profile();
+  if (tab === 'contact') return contact();
   if (tab === 'media') return media();
   if (tab === 'backup') return backup();
   const t = TYPES[tab], rows = inOrder(tab), article = tab === 'article', move = !article && rows.length > 1;
@@ -252,8 +253,27 @@ function profile() {
   i.lang = el('select', { onchange: mark }, [['en', 'English, left to right'], ['fa', 'Persian, right to left']].map(([v, l]) => el('option', { value: v, selected: s.lang === v }, l)));
   i.product_tasks = el('textarea', { value: s.product_tasks, oninput: mark, dir: 'auto', rows: 6 }); i.product_text = el('textarea', { value: s.product_text, oninput: mark, dir: 'auto' });
   const b = el('button', { type: 'button', className: 'main', onclick: () => run(b, async () => { state.settings = await call('settings', 'PUT', { ...Object.fromEntries(Object.entries(i).map(([k, n]) => [k, n.value])), about: about.value(), photo: photo.box.value }); dirty = false; about.saved(); toast('Changes published'); }) }, 'Publish changes');
-  frame([head('Profile and about', b), el('div', { className: 'form' }, el('div', { className: 'col' }, f('name', 'Name', 'The first word goes left of the robot, the rest goes right.'), f('headline', 'Headline', 'One line on what you do.'), el('div', { className: 'col' }, el('strong', {}, 'About'), about.node), el('h2', {}, 'Promotion in the hero'), f('product_title', 'Promotion title', 'Leave empty to hide the promotion and its animation.'), field('Promotion text', i.product_text), el('div', { className: 'two' }, f('product_button', 'Button text'), f('product_url', 'Button link', null, { dir: 'ltr' })), field('Tasks on the moving cards', i.product_tasks, 'One per line, up to 12. Leave empty to hide the cards.'), el('h2', {}, 'Details'), f('skills', 'Skills', 'Separate with commas.'), f('languages', 'Languages', 'Separate with commas.'), f('description', 'Search description', 'One or two sentences for search engines.')),
-    el('div', { className: 'col' }, f('location', 'Location'), f('email', 'Public email', 'Anyone visiting the site can see it.', { type: 'email', dir: 'ltr' }), f('linkedin', 'LinkedIn link', null, { dir: 'ltr' }), f('github', 'GitHub link', null, { dir: 'ltr' }), f('website', 'Other link', null, { dir: 'ltr' }), field('Page direction', i.lang), photo.node))]);
+  frame([head('Profile and about', b), el('div', { className: 'form' }, el('div', { className: 'col' }, f('name', 'Name', 'The first word goes left of the robot, the rest goes right.'), f('headline', 'Headline', 'One line on what you do.'), el('div', { className: 'col' }, el('strong', {}, 'About'), about.node), el('h2', {}, 'Promotion in the hero'), f('product_title', 'Promotion title', 'Leave empty to hide the promotion and its animation.'), field('Promotion text', i.product_text), el('div', { className: 'two' }, f('product_button', 'Button text'), f('product_url', 'Button link', null, { dir: 'ltr' })), field('Tasks on the moving cards', i.product_tasks, 'One per line, up to 12. Leave empty to hide the cards.'), el('h2', {}, 'Details'), f('skills', 'Skills', 'Separate with commas.'), f('description', 'Search description', 'One or two sentences for search engines.')),
+    el('div', { className: 'col' }, f('location', 'Location'), field('Page direction', i.lang), photo.node))]);
+}
+
+const SOCIAL = [
+  ['linkedin', 'LinkedIn', 'Link or name'], ['telegram', 'Telegram', '@name or link'], ['youtube', 'YouTube', '@channel or link'], ['x', 'X', '@name or link'], ['instagram', 'Instagram', '@name or link'],
+  ['discord', 'Discord', 'Invite link', 'An invite to your server, or your user ID number.'], ['medium', 'Medium', '@name or link'], ['whatsapp', 'WhatsApp', '+98 912 000 0000', 'Your number with its country code. Visitors can see it.'], ['github', 'GitHub', 'Link or name'], ['website', 'Other website', 'https://'],
+];
+function contact() {
+  dirty = false;
+  const s = state.settings, i = {}, f = (k, l, h, p) => field(l, (i[k] = input(s[k], { dir: 'ltr', ...p })), h);
+  const languages = chips(s.languages, { label: 'Languages', hint: 'Press Enter after each language.', placeholder: 'Add a language' });
+  const b = el('button', { type: 'button', className: 'main', onclick: () => run(b, async () => {
+    const spoken = languages.value(); dirty = false;
+    try { state.settings = await call('settings', 'PUT', { ...Object.fromEntries(Object.entries(i).map(([k, n]) => [k, n.value])), languages: spoken }); } catch (e) { dirty = true; throw e; }
+    if (!dirty) for (const k in i) i[k].value = state.settings[k];   // names typed as @name come back as links
+    toast('Changes published');
+  }) }, 'Publish changes');
+  frame([head('Contact and social', b), el('div', { className: 'stack wide' },
+    el('h2', {}, 'Contact'), el('div', { className: 'two' }, f('phone', 'Phone', 'Visitors can see it. Leave empty to hide it.', { type: 'tel', placeholder: '+98 912 000 0000' }), f('email', 'Email', 'Visitors can see it. Leave empty to hide it.', { type: 'email', placeholder: 'you@example.com' })), languages.node,
+    el('h2', {}, 'Social media'), el('p', { className: 'tip' }, 'Only the ones you fill in appear on your site.'), el('div', { className: 'two' }, SOCIAL.map(([k, l, p, h]) => f(k, l, h, { placeholder: p }))))]);
 }
 
 function media() {

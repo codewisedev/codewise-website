@@ -1,6 +1,7 @@
 import { esc, safeUrl } from './markdown.js';
 import { rich, plain } from './rich.js';
 import { isoDate } from './db.js';
+import { SOCIAL, telUrl } from './contact.js';
 
 const list = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const has = (s) => String(s ?? '').trim() !== '';
@@ -46,7 +47,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:car
 <link rel="icon" href="/assets/icon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/colours.css">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 <link rel="stylesheet" href="/assets/prose.css">
 <script src="/assets/site.js?v=2" defer></script>
 ${extra}
@@ -76,7 +77,9 @@ const articleRow = (a, s) => `<li><a class="row" href="/articles/${encodeURIComp
   <span class="date"><time datetime="${esc(a.date)}">${esc(day(a.date, s.lang))}</time>${a.sort > 0 ? '<span class="pin">Pinned</span>' : ''}</span>
   <span class="atext" dir="auto"><strong>${esc(a.title)}</strong>${has(a.summary) ? `<span>${esc(a.summary)}</span>` : ''}</span></a></li>`;
 
-const footer = (s) => `<footer class="foot"><span dir="auto">${esc(s.name)}</span><span>${link(s.linkedin, 'LinkedIn')}${link(s.github, 'GitHub')}${link(s.website, 'Website')}<a href="/rss.xml">RSS</a></span></footer>`;
+const social = (s, cls) => Object.entries(SOCIAL).map(([k, { label }]) => link(s[k], label, cls)).join('');
+// On the home page the profiles are right above the footer, in Contact.
+const footer = (s, home) => `<footer class="foot"><span dir="auto">${esc(s.name)}</span><span>${home ? '' : social(s)}<a href="/rss.xml">RSS</a></span></footer>`;
 
 // The animated task cards around the robot. They illustrate the product, so screen readers skip them.
 const stage = (tasks) => `<div class="stage" aria-hidden="true" data-tasks="${esc(JSON.stringify(tasks))}">${Array.from({ length: 6 }, () => `<div class="fly"><div class="arc"><div class="task">
@@ -103,7 +106,13 @@ export function homePage({ s, items, url }) {
     ...section.map((x) => `<section id="${esc(x.slug)}"><h2 dir="auto">${esc(x.title)}</h2><div class="prose">${rich(x.body)}</div></section>`),
   ].filter(Boolean);
   const promo = has(s.product_title), tasks = promo ? String(s.product_tasks).split('\n').map((t) => t.trim()).filter(Boolean).slice(0, 12) : [];
-  const facts = [['Based in', s.location], ['Skills', list(s.skills).join(', ')], ['Languages', list(s.languages).join(', ')]].filter(([, v]) => has(v));
+  const facts = [['Based in', s.location], ['Skills', list(s.skills).join(', ')]].filter(([, v]) => has(v));
+
+  const reach = [
+    has(s.phone) && ['Phone', `<a href="${esc(telUrl(s.phone))}" dir="ltr">${esc(s.phone)}</a>`],
+    has(s.email) && ['Email', `<a href="mailto:${esc(s.email)}" dir="ltr">${esc(s.email)}</a>`],
+    has(s.languages) && ['Languages', `<span dir="auto">${esc(list(s.languages).join(', '))}</span>`],
+  ].filter(Boolean), profiles = social(s, 'btn');
 
   const body = `<canvas id="robot" aria-hidden="true"></canvas>
 <main id="main">
@@ -119,10 +128,10 @@ ${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>Abo
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''}
 ${panels.length ? `<div class="sheet">${panels.join('')}</div>` : ''}
 <section class="contact" id="contact"><div><h2>Contact</h2>
-  ${has(s.email) ? `<p class="mail"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></p>` : ''}
-  <p class="acts">${link(s.linkedin, 'Message me on LinkedIn', 'btn')}${link(s.github, 'See my GitHub', 'btn')}</p></div></section>
-</main>${footer(s)}`;
-  return layout({ s, items, url, home: true, image: s.photo, body, extra: ld({ '@context': 'https://schema.org', '@type': 'Organization', name: s.name, description: s.headline || undefined, url: url.origin, sameAs: [s.linkedin, s.github, s.website].filter(has) }) });
+  ${reach.length ? `<dl>${reach.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+  ${profiles ? `<p class="acts">${profiles}</p>` : ''}</div></section>
+</main>${footer(s, true)}`;
+  return layout({ s, items, url, home: true, image: s.photo, body, extra: ld({ '@context': 'https://schema.org', '@type': 'Organization', name: s.name, description: s.headline || undefined, url: url.origin, email: s.email || undefined, telephone: s.phone || undefined, sameAs: Object.keys(SOCIAL).map((k) => s[k]).filter(has) }) });
 }
 
 export function listPage({ s, items, url, type }) {

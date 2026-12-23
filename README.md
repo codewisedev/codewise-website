@@ -41,6 +41,8 @@ The text editor works like a word processor. Type `/` for headings, lists, check
 
 Projects, positions, licences and extra sections appear in the order you drag them into in the panel; new ones start at the top. Articles are always sorted by date, latest first, with pinned articles above the rest.
 
+Phone, email, languages and social profiles are under Contact and social. A profile can be entered as a name or a link. Empty ones are not shown.
+
 Page addresses are made from the title. A draft's address follows its title; after publishing it stays the same, so shared links keep working.
 
 Use Import and export for a backup of all text. Uploaded files are not included in it.
@@ -63,6 +65,7 @@ npm run dev
 | `src/index.js` | Routes and the editor's API |
 | `src/views.js` | Page templates |
 | `src/db.js` | Tables and default profile |
+| `src/contact.js` | Contact details and the list of social networks |
 | `src/auth.js` | Sign-in and sessions |
 | `public/assets/colours.css` | All the colours, in one place |
 | `public/assets/site.css` | Type and layout |

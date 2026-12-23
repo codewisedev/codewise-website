@@ -148,9 +148,10 @@ dt{color:var(--ash)}
 .scan:hover img{border-color:var(--main)}
 
 .contact{padding-top:12rem}
-.mail{font-size:clamp(1.3rem,2.4vw,2.2rem);margin-bottom:2rem;overflow-wrap:anywhere}
+.contact dl{margin:0 0 2.5rem}
+.contact dd{font-size:clamp(1.15rem,1.6vw,1.45rem);line-height:1.4;overflow-wrap:anywhere}.contact dl>div{align-items:baseline}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding:2rem var(--gut);color:var(--ash)}
-.foot span:last-child{display:flex;gap:1.5rem}
+.foot span:last-child{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 
 .page{max-width:76rem;margin:auto;padding:9rem var(--gut) 5rem;min-height:85vh}
 .page>h1{font-size:clamp(3rem,9vw,8rem);margin-bottom:3.5rem}

@@ -1,10 +1,13 @@
 import { cleanBody } from './rich.js';
+import { cleanContact, Invalid } from './contact.js';
+
+export { Invalid };
 
 export const TYPES = ['article', 'project', 'licence', 'experience', 'section'];
 
 export const DEFAULT_SETTINGS = {
   name: 'Code Wise', headline: 'Software engineer building scalable systems in Go and Node.js', about: '', photo: '', location: '',
-  email: '', linkedin: 'https://www.linkedin.com/in/mohamadreyhani/', github: '', website: '',
+  email: '', phone: '', linkedin: 'https://www.linkedin.com/in/mohamadreyhani/', telegram: '', youtube: '', x: '', instagram: '', discord: '', medium: '', whatsapp: '', github: '', website: '',
   skills: '', languages: '', description: '', lang: 'en',
   product_title: 'Meet Wise, my coding assistant',
   product_text: 'Hand off the work. Keep the final say. Wise puts Claude Code or Codex on your tasks, in a safe copy of your code, and nothing ships until you approve. Free, open source, no tracking.',
@@ -42,6 +45,7 @@ export async function getSettings(env) {
 }
 
 export async function settingStatements(env, input) {
+  input = cleanContact(input);
   if (typeof input?.about === 'string') input = { ...input, about: await cleanBody(input.about) };
   return Object.keys(DEFAULT_SETTINGS).filter((k) => typeof input?.[k] === 'string').map((k) =>
     env.DB.prepare('INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2').bind(k, input[k].trim()));
@@ -109,8 +113,6 @@ export async function cleanEntry(input) {
     date: ISO.test(input.date) ? input.date : new Date().toISOString().slice(0, 10),
   };
 }
-
-export class Invalid extends Error {}
 
 const COLS = ['type', 'slug', 'title', 'summary', 'body', 'cover', 'tags', 'data', 'status', 'sort', 'date', 'updated'];
 const values = (e) => [...COLS.slice(0, -1).map((c) => e[c]), new Date().toISOString()];
