@@ -1,3 +1,5 @@
+import { cleanBody } from './rich.js';
+
 export const TYPES = ['article', 'project', 'licence', 'experience', 'section'];
 
 export const DEFAULT_SETTINGS = {
@@ -34,7 +36,8 @@ export async function getSettings(env) {
   return { ...DEFAULT_SETTINGS, ...Object.fromEntries(results.map((r) => [r.key, r.value])) };
 }
 
-export function settingStatements(env, input) {
+export async function settingStatements(env, input) {
+  if (typeof input?.about === 'string') input = { ...input, about: await cleanBody(input.about) };
   return Object.keys(DEFAULT_SETTINGS).filter((k) => typeof input?.[k] === 'string').map((k) =>
     env.DB.prepare('INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2').bind(k, input[k].trim()));
 }
@@ -62,15 +65,16 @@ export const slugify = (s) =>
 
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 
-export function cleanEntry(input) {
+export async function cleanEntry(input) {
   if (!TYPES.includes(input?.type)) throw new Invalid('Unknown content type.');
   const title = text(input.title, 200);
   if (!title) throw new Invalid('Add a title first.');
+  if (String(input.body ?? '').length > 800000) throw new Invalid('This text is too long to save. Split it into two entries.');
   const data = {};
   for (const [k, v] of Object.entries(input.data ?? {}).slice(0, 20)) data[k.slice(0, 40)] = text(v, 500);
   return {
     type: input.type, title, slug: slugify(input.slug || title) || crypto.randomUUID().slice(0, 8),
-    summary: text(input.summary, 600), body: text(input.body, 400000), cover: text(input.cover, 500),
+    summary: text(input.summary, 600), body: await cleanBody(String(input.body ?? '').trim()), cover: text(input.cover, 500),
     tags: text(input.tags, 300), data: JSON.stringify(data),
     status: input.status === 'published' ? 'published' : 'draft',
     sort: Math.trunc(Number(input.sort)) || 0,

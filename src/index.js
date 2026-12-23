@@ -4,7 +4,7 @@ import { markdown } from './markdown.js';
 import * as view from './views.js';
 
 const SECURITY = {
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.aparat.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin',
 };
 const page = (body, status = 200, type = 'text/html') =>
@@ -36,22 +36,22 @@ async function api(request, env, url) {
   }
   if (path === 'preview' && method === 'POST') return json({ html: markdown((await request.json()).body) });
   if (path === 'settings' && method === 'PUT') {
-    const st = settingStatements(env, await request.json());
+    const st = await settingStatements(env, await request.json());
     if (st.length) await env.DB.batch(st);
     return json(await getSettings(env));
   }
   if (path === 'import' && method === 'POST') {
     const { settings, entries = [] } = await request.json();
     if (!Array.isArray(entries) || entries.length > 25) throw new Invalid('Send at most 25 entries at a time.');
-    const st = [...settingStatements(env, settings), ...entries.map((e) => upsertStatement(env, cleanEntry(e)))];
+    const st = [...await settingStatements(env, settings), ...(await Promise.all(entries.map(cleanEntry))).map((e) => upsertStatement(env, e))];
     if (st.length) await env.DB.batch(st);
     return json({ ok: true, entries: entries.length });
   }
-  if (path === 'entries' && method === 'POST') return json(await insertEntry(env, cleanEntry(await request.json())), 201);
+  if (path === 'entries' && method === 'POST') return json(await insertEntry(env, await cleanEntry(await request.json())), 201);
 
   let m = path.match(/^entries\/(\d+)$/);
   if (m && method === 'PUT') {
-    const row = await updateEntry(env, Number(m[1]), cleanEntry(await request.json()));
+    const row = await updateEntry(env, Number(m[1]), await cleanEntry(await request.json()));
     return row ? json(row) : json({ error: 'That entry no longer exists.' }, 404);
   }
   if (m && method === 'DELETE') {

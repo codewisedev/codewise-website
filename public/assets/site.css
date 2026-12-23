@@ -49,7 +49,7 @@ img{max-width:100%;display:block}
 .about,.contact{min-height:100svh;padding:7rem var(--gut);display:flex;align-items:center}
 .about>div,.contact>div{width:min(38rem,48%)}
 .about,.contact{scroll-margin-top:-6rem}
-.about h2,.contact h2,.sheet h2{font-size:clamp(2.5rem,5.5vw,5rem);margin-bottom:2rem}
+.about h2,.contact h2,.sheet section>h2{font-size:clamp(2.5rem,5.5vw,5rem);margin-bottom:2rem}
 .big{font-size:clamp(1.15rem,1.5vw,1.4rem);line-height:1.55}
 dl{display:grid;gap:1rem;margin-top:2.5rem}
 dl>div{display:grid;grid-template-columns:7rem 1fr;gap:1rem;border-top:1px solid var(--line);padding-top:1rem}
@@ -113,23 +113,6 @@ dt{color:var(--ash)}
 .tags a[aria-current]{color:var(--lime)}
 .next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:4rem;padding-top:1.5rem}
 .draft{background:var(--lilac);color:var(--ink);padding:.6rem 1rem;margin-bottom:2rem}
-
-.prose{max-width:68ch}
-.prose>*+*{margin-top:1.15em}
-.prose h2{font-size:2.1rem;margin-top:2em}
-.sheet .prose h2{font-size:2.1rem;margin-bottom:0}
-.prose h3{margin-top:2em}
-.prose ul,.prose ol{padding-inline-start:1.4rem}
-.prose ul{list-style:square}.prose ol{list-style:decimal}
-.prose li+li{margin-top:.4em}
-.prose li::marker{color:var(--lilac)}
-.prose a{text-decoration-color:var(--lime)}
-.prose blockquote{margin-inline:0;padding-inline-start:1.5rem;border-inline-start:3px solid var(--lilac);font-size:1.2em}
-.prose pre{overflow-x:auto;background:var(--panel);padding:1.25rem;font-size:.9rem;line-height:1.55}
-.prose :not(pre)>code{background:var(--panel);padding:.1em .35em;font-size:.9em}
-.prose table{display:block;overflow-x:auto;border-collapse:collapse}
-.prose th,.prose td{border-bottom:1px solid var(--line);padding:.6rem 1rem .6rem 0;text-align:start}
-.prose hr{border:0;border-top:1px solid var(--line)}
 
 @media (max-width:52rem){
   .js .nav{left:1rem;right:1rem;translate:none;justify-content:space-between;padding:.45rem .5rem .45rem 1.2rem;border-radius:1.5rem;flex-wrap:wrap}

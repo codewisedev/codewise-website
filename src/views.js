@@ -1,4 +1,5 @@
-import { esc, markdown, safeUrl } from './markdown.js';
+import { esc, safeUrl } from './markdown.js';
+import { rich, plain } from './rich.js';
 
 const list = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const has = (s) => String(s ?? '').trim() !== '';
@@ -34,6 +35,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:car
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="/assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/prose.css">
 <script src="/assets/site.js?v=2" defer></script>
 ${extra}
 </head>
@@ -74,13 +76,13 @@ export function homePage({ s, items, url }) {
     article.length && `<section id="articles"><h2>Articles</h2><ul class="rows">${article.slice(0, 5).map((a) => articleRow(a, s)).join('')}</ul>${more(article.length, 5, '/articles', `Read all ${article.length} articles`)}</section>`,
     experience.length && `<section id="experience"><h2>Experience</h2><ol class="jobs">${experience.map((e) => `<li>
       <p class="when">${esc([e.data.start, e.data.end || (e.data.start ? 'Present' : '')].filter(Boolean).join(' to '))}</p>
-      <div dir="auto"><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p>${markdown(e.body)}</div></li>`).join('')}</ol></section>`,
+      <div dir="auto"><h3>${esc(e.title)}</h3><p class="org">${esc([e.data.org, e.data.location].filter(Boolean).join(', '))}</p>${rich(e.body)}</div></li>`).join('')}</ol></section>`,
     licence.length && `<section id="licences"><h2>Licences and certifications</h2><ul class="licences">${licence.map((l) => `<li dir="auto">
       <h3>${esc(l.title)}</h3><p>${esc(l.data.issuer)}</p>
       <p class="dim">${esc([l.data.issued && `Issued ${l.data.issued}`, l.data.expires && `expires ${l.data.expires}`].filter(Boolean).join(', '))}</p>
       ${has(l.data.credential) ? `<p class="dim">Credential ${esc(l.data.credential)}</p>` : ''}
       ${link(l.data.url || l.cover, 'View credential')}</li>`).join('')}</ul></section>`,
-    ...section.map((x) => `<section id="${esc(x.slug)}"><h2 dir="auto">${esc(x.title)}</h2><div class="prose">${markdown(x.body)}</div></section>`),
+    ...section.map((x) => `<section id="${esc(x.slug)}"><h2 dir="auto">${esc(x.title)}</h2><div class="prose">${rich(x.body)}</div></section>`),
   ].filter(Boolean);
   const facts = [['Based in', s.location], ['Skills', list(s.skills).join(', ')], ['Languages', list(s.languages).join(', ')]].filter(([, v]) => has(v));
 
@@ -91,7 +93,7 @@ export function homePage({ s, items, url }) {
   <div class="intro"><p dir="auto">${esc(s.headline)}</p>
   <p class="acts">${project.length ? '<a class="btn solid" href="#projects">See projects</a>' : ''}${article.length ? '<a class="btn" href="#articles">Read articles</a>' : ''}</p></div>
 </section>
-${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>About</h2>${has(s.about) ? `<div class="prose big">${markdown(s.about)}</div>` : ''}
+${has(s.about) || facts.length ? `<section class="about" id="about"><div><h2>About</h2>${has(s.about) ? `<div class="prose big">${rich(s.about)}</div>` : ''}
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div></section>` : ''}
 ${panels.length ? `<div class="sheet">${panels.join('')}</div>` : ''}
 <section class="contact" id="contact"><div><h2>Contact</h2>
@@ -117,7 +119,7 @@ export function entryPage({ s, items, url, e }) {
   const p = e.type === 'project', d = e.data, draft = e.status !== 'published';
   const siblings = items[e.type], next = siblings[siblings.findIndex((x) => x.id === e.id) + 1];
   const facts = p ? [['Role', d.role], ['Client', d.client], ['Year', d.year]].filter(([, v]) => has(v)) : [];
-  const minutes = Math.max(1, Math.round(e.body.split(/\s+/).length / 220));
+  const minutes = Math.max(1, Math.round(plain(rich(e.body)).split(' ').length / 220));
   const body = `<main id="main" class="page entry">
   ${draft ? '<p class="draft">Draft preview. Only you can see this page.</p>' : ''}
   <article><header dir="auto"><h1>${esc(e.title)}</h1>${has(e.summary) ? `<p class="lede">${esc(e.summary)}</p>` : ''}
@@ -125,7 +127,7 @@ export function entryPage({ s, items, url, e }) {
   ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
   ${p ? link(d.url, 'Visit the project', 'btn solid') : ''}</header>
   ${safeUrl(e.cover) ? `<div class="cover">${cover(e, true)}</div>` : ''}
-  <div class="prose">${markdown(e.body)}</div>
+  <div class="prose">${rich(e.body)}</div>
   ${has(e.tags) ? `<p class="tags">${list(e.tags).map((t) => `<a href="/${e.type}s?tag=${encodeURIComponent(t)}" dir="auto">${esc(t)}</a>`).join('')}</p>` : ''}</article>
   <nav class="next"><a href="/${e.type}s">All ${e.type}s</a>${!draft && next ? `<a href="/${e.type}s/${encodeURIComponent(next.slug)}" dir="auto">Next: ${esc(next.title)}</a>` : ''}</nav>
   </main>${footer(s)}`;

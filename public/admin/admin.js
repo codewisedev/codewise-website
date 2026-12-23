@@ -64,23 +64,41 @@ function imageField(label, value, hint) {
   const show = () => { img.hidden = !box.value; if (box.value) img.src = box.value; }; box.addEventListener('input', show); show();
   return { box, node: el('div', { className: 'col' }, field(label, box, hint), img, el('div', { className: 'rowb' }, el('button', { type: 'button', onclick: () => pick((u) => { box.value = u; mark(); show(); }) }, 'Upload image'))) };
 }
-function editor(value, tall = true) {
-  const area = el('textarea', { value: value ?? '', className: tall ? 'body' : '', rows: 10, oninput: mark, dir: 'auto' }), view = el('div', { className: 'view', hidden: true, dir: 'auto' });
-  const wrap = (a, b = a, sample = 'text') => { const { selectionStart: s, selectionEnd: e } = area, t = area.value.slice(s, e) || sample; area.focus(); area.setRangeText(a + t + b, s, e, 'select'); mark(); };
-  const line = (p) => { const s = area.value.lastIndexOf('\n', area.selectionStart - 1) + 1; area.focus(); area.setRangeText(p, s, s, 'end'); mark(); };
-  const insert = (u, name) => { area.focus(); area.setRangeText(`\n![${name.replace(/\.\w+$/, '').replace(/[\[\]]/g, '')}](${u})\n`, area.selectionStart, area.selectionEnd, 'end'); mark(); };
-  const b = (t, fn) => el('button', { type: 'button', onclick: fn }, t);
-  const prev = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => run(prev, async () => {
-    const on = view.hidden; if (on) view.innerHTML = (await call('preview', 'POST', { body: area.value })).html;
-    view.hidden = !on; area.hidden = on; prev.setAttribute('aria-pressed', on);
-  }) }, 'Preview');
-  area.addEventListener('paste', async (e) => { const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/')); if (!f) return; e.preventDefault(); try { insert(await upload(f), f.name); } catch (err) { toast(err.message, true); } });
-  area.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); wrap('**'); } if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); wrap('*'); } });
-  const bar = el('div', { className: 'bar' }, b('Heading', () => line('## ')), b('Bold', () => wrap('**')), b('Italic', () => wrap('*')), b('Link', () => wrap('[', '](https://)', 'link text')), b('List', () => line('- ')), b('Quote', () => line('> ')), b('Code', () => wrap('`')), b('Image', () => pick(insert)), prev);
-  return { area, node: el('div', { className: 'col' }, bar, area, view) };
+const isHtml = (t) => /^\s*<(p|h[1-6]|ul|ol|blockquote|pre|table|figure|aside|hr|iframe|img|div)\b/i.test(t);
+const toHtml = async (md) => (await call('preview', 'POST', { body: md })).html;
+let editors = [];
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* storage is full or off */ } } };
+
+// The visual editor loads when first needed. Unsaved text is also kept in this browser, so a crash or an expired session loses nothing.
+function editor(value, { tall = true, label = 'Text', key, onSave } = {}) {
+  let rt, current = value ?? '', timer, gone = false; const id = 'draft:' + key;
+  const holder = el('div', { className: 'rt-wait' }, 'Loading the text editor'), node = el('div', { className: 'col' }, holder);
+  const field = {
+    node, value: () => (rt ? rt.value() : current),
+    saved: () => { clearTimeout(timer); store.set(id, null); },
+    destroy: () => { gone = true; clearTimeout(timer); rt?.destroy(); },
+  };
+  editors.push(field);
+  (async () => {
+    try {
+      const [{ createEditor }, html] = await Promise.all([import('/admin/editor.js'), current && !isHtml(current) ? toHtml(current) : current]);
+      if (gone) return;
+      rt = createEditor({ html, tall, label, upload, toast, toHtml, onSave, pick: (done) => pick(done), onChange: () => { mark(); clearTimeout(timer); timer = setTimeout(() => store.set(id, { html: rt.value(), at: Date.now() }), 800); } });
+      holder.replaceWith(rt.node);
+      const old = store.get(id);
+      if (old && old.html !== rt.value()) {
+        const note = el('div', { className: 'notice' }, el('span', {}, `You have unsaved text from ${new Date(old.at).toLocaleString()}.`),
+          el('button', { type: 'button', onclick: () => { rt.set(old.html); note.remove(); } }, 'Restore it'), el('button', { type: 'button', onclick: () => { store.set(id, null); note.remove(); } }, 'Discard it'));
+        node.prepend(note);
+      }
+    } catch (e) { console.error(e); holder.replaceChildren('The text editor did not load. ', el('button', { type: 'button', onclick: () => location.reload() }, 'Reload the page')); }
+  })();
+  return field;
 }
 
 function frame(content) {
+  for (const x of editors) if (!content.flat(9).some((n) => n?.contains?.(x.node))) x.destroy();
+  editors = editors.filter((x) => content.flat(9).some((n) => n?.contains?.(x.node)));
   const go = (id, label, count) => el('button', { type: 'button', 'aria-current': tab === id ? 'page' : null, onclick: () => { if (leave()) { dirty = false; tab = id; draw(); } } }, label, count == null ? '' : el('small', {}, String(count)));
   app.replaceChildren(el('div', { className: 'shell' }, el('nav', { className: 'side', 'aria-label': 'Editor' },
     go('profile', 'Profile and about'), Object.entries(TYPES).map(([k, t]) => go(k, t.many, state.entries.filter((e) => e.type === k).length)), go('media', 'Files', state.media.length), go('backup', 'Import and export'),
@@ -101,36 +119,48 @@ function draw() {
 
 function edit(e) {
   dirty = false;
-  const t = TYPES[e.type], own = ['article', 'project'].includes(e.type), live = e.status === 'published';
+  const t = TYPES[e.type], own = ['article', 'project'].includes(e.type), live = () => e.status === 'published';
   const title = input(e.title, { className: 'title', maxLength: 200 }), slug = input(e.slug, { dir: 'ltr', placeholder: 'Made from the title' });
   const summary = el('textarea', { value: e.summary ?? '', oninput: mark, dir: 'auto', maxLength: 600 }), tags = input(e.tags, { placeholder: 'design, research' });
   const date = input(e.date || new Date().toLocaleDateString('en-CA'), { type: 'date', dir: 'ltr' }), sort = input(e.sort ?? 0, { type: 'number' });
-  const body = e.type === 'licence' ? null : editor(e.body, own), cover = own ? imageField('Cover image', e.cover) : null;
+  const body = e.type === 'licence' ? null : editor(e.body, { tall: own || e.type === 'section', key: `${e.type}:${e.id ?? 'new'}`, onSave: () => save(e.status === 'published' ? 'published' : 'draft') }), cover = own ? imageField('Cover image', e.cover) : null;
   const extra = (EXTRA[e.type] ?? []).map(([k, l, p]) => [k, l, input(e.data?.[k], { placeholder: p ?? '' })]);
-  const save = (status, button) => run(button, async () => {
-    const data = { ...e.data, ...Object.fromEntries(extra.map(([k, , i]) => [k, i.value])) };
-    const row = await call(e.id ? 'entries/' + e.id : 'entries', e.id ? 'PUT' : 'POST', { type: e.type, title: title.value, slug: slug.value, summary: summary.value, body: body?.area.value ?? '', cover: cover?.box.value ?? '', tags: tags.value, date: date.value, sort: sort.value, status, data });
-    state.entries = e.id ? state.entries.map((x) => (x.id === row.id ? row : x)) : [row, ...state.entries];
-    toast(status === 'published' ? (live ? 'Changes published' : 'Published') : live ? 'Unpublished' : 'Draft saved'); edit(row);
-  });
-  const btn = (label, status, main) => { const b = el('button', { type: 'button', className: main ? 'main' : '', onclick: () => save(status, b) }, label); return b; };
-  const del = el('button', { type: 'button', className: 'danger', onclick: () => { if (confirm(`Delete "${e.title}"? This cannot be undone.`)) run(del, async () => { await call('entries/' + e.id, 'DELETE'); state.entries = state.entries.filter((x) => x.id !== e.id); dirty = false; toast('Deleted'); draw(); }); } }, 'Delete');
-  frame([head(e.id ? 'Edit ' + t.one : 'New ' + t.one,
-      el('button', { type: 'button', onclick: () => { if (leave()) { dirty = false; draw(); } } }, 'Back to list'),
-      e.id && own && el('a', { className: 'button', href: `/${e.type}s/${encodeURIComponent(e.slug)}`, target: '_blank' }, live ? 'View page' : 'Preview page'),
-      btn(live ? 'Unpublish' : 'Save draft', 'draft'), btn(live ? 'Publish changes' : 'Publish', 'published', true)),
+  const top = el('div', { className: 'head stick' }), end = el('div', {});
+  let busy = false;
+  async function save(status) {
+    if (busy) return; busy = true; for (const b of top.querySelectorAll('button')) b.disabled = true;
+    try {
+      const was = live(), data = { ...e.data, ...Object.fromEntries(extra.map(([k, , i]) => [k, i.value])) };
+      dirty = false;             // anything typed while this saves marks it unsaved again
+      const row = await call(e.id ? 'entries/' + e.id : 'entries', e.id ? 'PUT' : 'POST', { type: e.type, title: title.value, slug: slug.value, summary: summary.value, body: body?.value() ?? '', cover: cover?.box.value ?? '', tags: tags.value, date: date.value, sort: sort.value, status, data });
+      state.entries = e.id ? state.entries.map((x) => (x.id === row.id ? row : x)) : [row, ...state.entries];
+      if (!dirty) body?.saved();
+      e = row; slug.value = row.slug;
+      toast(status === 'published' ? (was ? 'Changes published' : 'Published') : was ? 'Unpublished' : 'Draft saved');
+    } catch (err) { dirty = true; toast(err.message, true); } finally { busy = false; paint(); }
+  }
+  const btn = (label, status, main) => el('button', { type: 'button', className: main ? 'main' : '', onclick: () => save(status) }, label);
+  const paint = () => {
+    top.replaceChildren(...[el('h1', {}, (e.id ? 'Edit ' : 'New ') + t.one), el('button', { type: 'button', onclick: () => { if (leave()) { if (dirty) body?.saved(); dirty = false; draw(); } } }, 'Back to list'),
+      e.id && own && el('a', { className: 'button', href: `/${e.type}s/${encodeURIComponent(e.slug)}`, target: '_blank' }, live() ? 'View page' : 'Preview page'),
+      btn(live() ? 'Unpublish' : 'Save draft', 'draft'), btn(live() ? 'Publish changes' : 'Publish', 'published', true)].filter(Boolean));
+    end.replaceChildren(...(e.id ? [del] : []));
+  };
+  const del = el('button', { type: 'button', className: 'danger', onclick: () => { if (confirm(`Delete "${e.title}"? This cannot be undone.`)) run(del, async () => { await call('entries/' + e.id, 'DELETE'); state.entries = state.entries.filter((x) => x.id !== e.id); body?.saved(); dirty = false; toast('Deleted'); draw(); }); } }, 'Delete');
+  paint();
+  frame([top,
     el('div', { className: 'form' },
       el('div', { className: 'col' }, field(e.type === 'experience' ? 'Position or degree' : 'Title', title), own && field('Summary', summary, 'Shown in lists, search results and shared links.'),
         extra.length ? el('div', { className: 'two' }, extra.map(([, l, i]) => field(l, i))) : null, body?.node),
-      el('div', { className: 'col' }, cover?.node, own && field('Topics', tags, 'Separate with commas.'), own && field('Date', date), own && field('Page address', slug, live ? 'Changing this breaks links people already have.' : null),
-        field('Priority', sort, 'Higher numbers come first. Equal numbers sort newest first.'), e.id && del))]);
+      el('div', { className: 'col' }, cover?.node, own && field('Topics', tags, 'Separate with commas.'), own && field('Date', date), own && field('Page address', slug, 'Changing this breaks links people already have.'),
+        field('Priority', sort, 'Higher numbers come first. Equal numbers sort newest first.'), end))]);
 }
 
 function profile() {
   dirty = false;
-  const s = state.settings, i = {}, f = (k, l, h, p) => field(l, (i[k] = input(s[k], p)), h), about = editor(s.about, false), photo = imageField('Sharing image', s.photo, 'Shown when someone shares your home page.');
+  const s = state.settings, i = {}, f = (k, l, h, p) => field(l, (i[k] = input(s[k], p)), h), about = editor(s.about, { tall: false, label: 'About', key: 'about', onSave: () => b.click() }), photo = imageField('Sharing image', s.photo, 'Shown when someone shares your home page.');
   i.lang = el('select', { onchange: mark }, [['en', 'English, left to right'], ['fa', 'Persian, right to left']].map(([v, l]) => el('option', { value: v, selected: s.lang === v }, l)));
-  const b = el('button', { type: 'button', className: 'main', onclick: () => run(b, async () => { state.settings = await call('settings', 'PUT', { ...Object.fromEntries(Object.entries(i).map(([k, n]) => [k, n.value])), about: about.area.value, photo: photo.box.value }); dirty = false; toast('Changes published'); }) }, 'Publish changes');
+  const b = el('button', { type: 'button', className: 'main', onclick: () => run(b, async () => { state.settings = await call('settings', 'PUT', { ...Object.fromEntries(Object.entries(i).map(([k, n]) => [k, n.value])), about: about.value(), photo: photo.box.value }); dirty = false; about.saved(); toast('Changes published'); }) }, 'Publish changes');
   frame([head('Profile and about', b), el('div', { className: 'form' }, el('div', { className: 'col' }, f('name', 'Name', 'The first word goes left of the robot, the rest goes right.'), f('headline', 'Headline', 'One line on what you do.'), el('div', { className: 'col' }, el('strong', {}, 'About'), about.node), f('skills', 'Skills', 'Separate with commas.'), f('languages', 'Languages', 'Separate with commas.'), f('description', 'Search description', 'One or two sentences for search engines.')),
     el('div', { className: 'col' }, f('location', 'Location'), f('email', 'Public email', 'Anyone visiting the site can see it.', { type: 'email', dir: 'ltr' }), f('linkedin', 'LinkedIn link', null, { dir: 'ltr' }), f('github', 'GitHub link', null, { dir: 'ltr' }), f('website', 'Other link', null, { dir: 'ltr' }), field('Page direction', i.lang), photo.node))]);
 }
