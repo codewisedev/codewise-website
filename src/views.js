@@ -96,7 +96,7 @@ export function homePage({ s, items, url }) {
   const { project, article, experience, licence, section } = items;
   const more = (n, max, href, label) => n > max ? `<p class="more"><a class="btn" href="${href}">${label}</a></p>` : '';
   const panels = [
-    project.length && `<section id="projects"><h2>Projects</h2><ul class="projects">${project.slice(0, 5).map(projectCard).join('')}</ul>${more(project.length, 5, '/projects', `See all ${project.length} projects`)}</section>`,
+    project.length && `<section id="projects"><h2>Projects</h2><ul class="projects">${project.slice(0, 6).map(projectCard).join('')}</ul>${more(project.length, 6, '/projects', `See all ${project.length} projects`)}</section>`,
     article.length && `<section id="articles"><h2>Articles</h2><ul class="rows">${article.slice(0, 5).map((a) => articleRow(a, s)).join('')}</ul>${more(article.length, 5, '/articles', `Read all ${article.length} articles`)}</section>`,
     experience.length && `<section id="experience"><h2>Experience</h2><ol class="jobs">${experience.map((e) => `<li>
       <p class="when">${esc([e.data.start && month(e.data.start, s.lang), e.data.end ? month(e.data.end, s.lang) : e.data.start ? 'Present' : ''].filter(Boolean).join(' to '))}</p>
